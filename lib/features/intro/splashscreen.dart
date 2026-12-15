@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'dart:math' as math;
 import 'package:expense_tracker/data/repositories/prefs/UserPrefsService.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -19,12 +20,12 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen>
     with TickerProviderStateMixin {
   // ── Design tokens ──────────────────────────────────────────────
-  static const _bg        = Color(0xFF07070D);
-  static const _gold      = Color(0xFFD4A843);
-  static const _goldDeep  = Color(0xFF9A721C);
+  static const _bg = Color(0xFF07070D);
+  static const _gold = Color(0xFFD4A843);
+  static const _goldDeep = Color(0xFF9A721C);
   static const _goldLight = Color(0xFFF5D07A);
-  static const _white     = Color(0xFFF2F0E8);
-  static const _dim       = Color(0xFF7A7A8C);
+  static const _white = Color(0xFFF2F0E8);
+  static const _dim = Color(0xFF7A7A8C);
 
   // ── Animation controllers ──────────────────────────────────────
   late final AnimationController _orbCtrl;
@@ -49,10 +50,12 @@ class _SplashScreenState extends State<SplashScreen>
   void initState() {
     super.initState();
 
-    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-    ));
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+      ),
+    );
 
     _setupControllers();
     _setupAnimations();
@@ -82,12 +85,12 @@ class _SplashScreenState extends State<SplashScreen>
 
     _entryCtrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2200),
+      duration: const Duration(milliseconds: 350),
     );
 
     _exitCtrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 600),
+      duration: const Duration(milliseconds: 120),
     );
   }
 
@@ -105,13 +108,13 @@ class _SplashScreenState extends State<SplashScreen>
         curve: const Interval(0.0, 0.35, curve: Curves.easeOut),
       ),
     );
-    _taglineSlide = Tween<Offset>(
-      begin: const Offset(0, 0.5),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _entryCtrl,
-      curve: const Interval(0.35, 0.7, curve: Curves.easeOutCubic),
-    ));
+    _taglineSlide = Tween<Offset>(begin: const Offset(0, 0.5), end: Offset.zero)
+        .animate(
+          CurvedAnimation(
+            parent: _entryCtrl,
+            curve: const Interval(0.35, 0.7, curve: Curves.easeOutCubic),
+          ),
+        );
     _taglineOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _entryCtrl,
@@ -136,23 +139,19 @@ class _SplashScreenState extends State<SplashScreen>
         curve: const Interval(0.8, 1.0, curve: Curves.easeOut),
       ),
     );
-    _exitOpacity = Tween<double>(begin: 1.0, end: 0.0).animate(
-      CurvedAnimation(parent: _exitCtrl, curve: Curves.easeIn),
-    );
+    _exitOpacity = Tween<double>(
+      begin: 1.0,
+      end: 0.0,
+    ).animate(CurvedAnimation(parent: _exitCtrl, curve: Curves.easeIn));
   }
 
   // ── Hàm duy nhất điều khiển toàn bộ flow ──────────────────────
   Future<void> _runSplash() async {
-    await Future.delayed(const Duration(milliseconds: 600));
-    if (!mounted) return;
-
     await _entryCtrl.forward();
     if (!mounted) return;
 
     final firebaseUser = FirebaseAuth.instance.currentUser;
-    final getUserData  = await UserPrefsService.getUser();
-
-    await Future.delayed(const Duration(milliseconds: 200));
+    final getUserData = await UserPrefsService.getUser();
     if (!mounted) return;
 
     await _exitCtrl.forward();
@@ -196,10 +195,7 @@ class _SplashScreenState extends State<SplashScreen>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _exitOpacity,
-      builder: (_, child) => Opacity(
-        opacity: _exitOpacity.value,
-        child: child,
-      ),
+      builder: (_, child) => Opacity(opacity: _exitOpacity.value, child: child),
       child: Scaffold(
         backgroundColor: _bg,
         body: Stack(
@@ -232,10 +228,12 @@ class _SplashScreenState extends State<SplashScreen>
                 height: 320.w,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: RadialGradient(colors: [
-                    _gold.withValues(alpha: 0.22 + t * 0.06),
-                    _gold.withValues(alpha: 0.0),
-                  ]),
+                  gradient: RadialGradient(
+                    colors: [
+                      _gold.withValues(alpha: 0.22 + t * 0.06),
+                      _gold.withValues(alpha: 0.0),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -249,10 +247,12 @@ class _SplashScreenState extends State<SplashScreen>
                   height: 280.w,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: RadialGradient(colors: [
-                      _gold.withValues(alpha: 0.10 + t * 0.04),
-                      Colors.transparent,
-                    ]),
+                    gradient: RadialGradient(
+                      colors: [
+                        _gold.withValues(alpha: 0.10 + t * 0.04),
+                        Colors.transparent,
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -265,10 +265,14 @@ class _SplashScreenState extends State<SplashScreen>
                 height: 240.w,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: RadialGradient(colors: [
-                    const Color(0xFF2A3F7F).withValues(alpha: 0.25 - t * 0.05),
-                    Colors.transparent,
-                  ]),
+                  gradient: RadialGradient(
+                    colors: [
+                      const Color(
+                        0xFF2A3F7F,
+                      ).withValues(alpha: 0.25 - t * 0.05),
+                      Colors.transparent,
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -383,10 +387,12 @@ class _SplashScreenState extends State<SplashScreen>
                         height: 110.w,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          gradient: RadialGradient(colors: [
-                            _gold.withValues(alpha: 0.3),
-                            Colors.transparent,
-                          ]),
+                          gradient: RadialGradient(
+                            colors: [
+                              _gold.withValues(alpha: 0.3),
+                              Colors.transparent,
+                            ],
+                          ),
                         ),
                       ),
                       Container(
@@ -471,10 +477,12 @@ class _SplashScreenState extends State<SplashScreen>
                       width: (60 * _lineWidth.value).w,
                       height: 1.h,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(colors: [
-                          Colors.transparent,
-                          _gold.withValues(alpha: 0.6),
-                        ]),
+                        gradient: LinearGradient(
+                          colors: [
+                            Colors.transparent,
+                            _gold.withValues(alpha: 0.6),
+                          ],
+                        ),
                       ),
                     ),
                     Padding(
@@ -492,10 +500,12 @@ class _SplashScreenState extends State<SplashScreen>
                       width: (60 * _lineWidth.value).w,
                       height: 1.h,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(colors: [
-                          _gold.withValues(alpha: 0.6),
-                          Colors.transparent,
-                        ]),
+                        gradient: LinearGradient(
+                          colors: [
+                            _gold.withValues(alpha: 0.6),
+                            Colors.transparent,
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -513,7 +523,7 @@ class _SplashScreenState extends State<SplashScreen>
               return Opacity(
                 opacity: _subtitleOpacity.value,
                 child: Text(
-                  'Quản lý chi tiêu thông minh',
+                  tr('Quản lý chi tiêu thông minh'),
                   style: TextStyle(
                     fontSize: 13.sp,
                     color: _dim,
@@ -621,9 +631,12 @@ class _LoadingDotsState extends State<_LoadingDots>
       return c;
     });
     _anims = _ctrls
-        .map((c) => Tween<double>(begin: 0.3, end: 1.0).animate(
-      CurvedAnimation(parent: c, curve: Curves.easeInOut),
-    ))
+        .map(
+          (c) => Tween<double>(
+            begin: 0.3,
+            end: 1.0,
+          ).animate(CurvedAnimation(parent: c, curve: Curves.easeInOut)),
+        )
         .toList();
   }
 
@@ -707,14 +720,14 @@ class _Particle {
 }
 
 const _particleData = [
-  _Particle(x: 40,  y: 120, size: 2.5, opacity: 0.5,  phase: 0.0, amplitude: 8),
-  _Particle(x: 80,  y: 300, size: 1.5, opacity: 0.3,  phase: 0.2, amplitude: 12),
-  _Particle(x: 300, y: 80,  size: 2.0, opacity: 0.4,  phase: 0.4, amplitude: 10),
-  _Particle(x: 330, y: 220, size: 1.5, opacity: 0.3,  phase: 0.6, amplitude: 6),
-  _Particle(x: 50,  y: 500, size: 2.0, opacity: 0.35, phase: 0.1, amplitude: 14),
+  _Particle(x: 40, y: 120, size: 2.5, opacity: 0.5, phase: 0.0, amplitude: 8),
+  _Particle(x: 80, y: 300, size: 1.5, opacity: 0.3, phase: 0.2, amplitude: 12),
+  _Particle(x: 300, y: 80, size: 2.0, opacity: 0.4, phase: 0.4, amplitude: 10),
+  _Particle(x: 330, y: 220, size: 1.5, opacity: 0.3, phase: 0.6, amplitude: 6),
+  _Particle(x: 50, y: 500, size: 2.0, opacity: 0.35, phase: 0.1, amplitude: 14),
   _Particle(x: 310, y: 480, size: 1.5, opacity: 0.25, phase: 0.7, amplitude: 9),
-  _Particle(x: 170, y: 60,  size: 2.5, opacity: 0.4,  phase: 0.3, amplitude: 7),
-  _Particle(x: 200, y: 620, size: 1.5, opacity: 0.3,  phase: 0.8, amplitude: 11),
-  _Particle(x: 20,  y: 400, size: 1.5, opacity: 0.2,  phase: 0.5, amplitude: 10),
-  _Particle(x: 340, y: 360, size: 2.0, opacity: 0.3,  phase: 0.9, amplitude: 8),
+  _Particle(x: 170, y: 60, size: 2.5, opacity: 0.4, phase: 0.3, amplitude: 7),
+  _Particle(x: 200, y: 620, size: 1.5, opacity: 0.3, phase: 0.8, amplitude: 11),
+  _Particle(x: 20, y: 400, size: 1.5, opacity: 0.2, phase: 0.5, amplitude: 10),
+  _Particle(x: 340, y: 360, size: 2.0, opacity: 0.3, phase: 0.9, amplitude: 8),
 ];

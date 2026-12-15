@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -92,7 +93,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   // ── Bước 1: gửi mã ──────────────────────────────────────────────
   Future<void> _sendCode({bool resend = false}) async {
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(_email)) {
-      setState(() => _error = 'Email không hợp lệ');
+      setState(() => _error = tr('Email không hợp lệ'));
       return;
     }
     final ok = await _run(() async {
@@ -102,31 +103,41 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     if (!ok || !mounted) return;
     _codeCtrl.clear();
     setState(() => _step = 1);
-    if (resend) _snack('Đã gửi lại mã mới tới $_email');
+    if (resend) _snack(trf("Đã gửi lại mã mới tới {0}", [_email]));
   }
 
   // ── Bước 2: kiểm tra mã ─────────────────────────────────────────
   Future<void> _verifyCode() async {
     if (_codeCtrl.text.length != 6) {
-      setState(() => _error = 'Vui lòng nhập đủ 6 chữ số');
+      setState(() => _error = tr('Vui lòng nhập đủ 6 chữ số'));
       return;
     }
-    final ok = await _run(() => PasswordResetService.verifyCode(_email, _codeCtrl.text));
+    final ok = await _run(
+      () => PasswordResetService.verifyCode(_email, _codeCtrl.text),
+    );
     if (ok && mounted) setState(() => _step = 2);
   }
 
   // ── Bước 3: đặt mật khẩu mới ────────────────────────────────────
   Future<void> _resetPassword() async {
     if (_passCtrl.text.length < _minPasswordLength) {
-      setState(() => _error = 'Mật khẩu phải có ít nhất $_minPasswordLength ký tự');
+      setState(
+        () => _error = trf("Mật khẩu phải có ít nhất {0} ký tự", [
+          _minPasswordLength,
+        ]),
+      );
       return;
     }
     if (_passCtrl.text != _confirmCtrl.text) {
-      setState(() => _error = 'Mật khẩu xác nhận không khớp');
+      setState(() => _error = tr('Mật khẩu xác nhận không khớp'));
       return;
     }
     final ok = await _run(
-      () => PasswordResetService.resetPassword(_email, _codeCtrl.text, _passCtrl.text),
+      () => PasswordResetService.resetPassword(
+        _email,
+        _codeCtrl.text,
+        _passCtrl.text,
+      ),
     );
     if (!ok || !mounted) return;
 
@@ -135,17 +146,24 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         backgroundColor: _card,
-        icon: const Icon(Icons.check_circle_rounded, color: Color(0xFF2ECC8A), size: 48),
-        title: const Text('Đặt lại thành công', style: TextStyle(color: _textPrimary)),
-        content: const Text(
-          'Mật khẩu đã được thay đổi. Hãy đăng nhập bằng mật khẩu mới.',
+        icon: const Icon(
+          Icons.check_circle_rounded,
+          color: Color(0xFF2ECC8A),
+          size: 48,
+        ),
+        title: Text(
+          tr('Đặt lại thành công'),
+          style: TextStyle(color: _textPrimary),
+        ),
+        content: Text(
+          tr('Mật khẩu đã được thay đổi. Hãy đăng nhập bằng mật khẩu mới.'),
           textAlign: TextAlign.center,
           style: TextStyle(color: _textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Đăng nhập', style: TextStyle(color: _gold)),
+            child: Text(tr('Đăng nhập'), style: TextStyle(color: _gold)),
           ),
         ],
       ),
@@ -154,11 +172,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   void _snack(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(msg, style: TextStyle(color: _textPrimary, fontSize: 13.sp)),
-      backgroundColor: _card,
-      behavior: SnackBarBehavior.floating,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          msg,
+          style: TextStyle(color: _textPrimary, fontSize: 13.sp),
+        ),
+        backgroundColor: _card,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   void _back() {
@@ -186,7 +209,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           backgroundColor: _bg,
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: _textPrimary),
+            icon: const Icon(
+              Icons.arrow_back_ios_new_rounded,
+              color: _textPrimary,
+            ),
             onPressed: _back,
           ),
         ),
@@ -213,10 +239,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   SizedBox(height: 14.h),
                   Row(
                     children: [
-                      Icon(Icons.error_outline_rounded, color: _red, size: 18.sp),
+                      Icon(
+                        Icons.error_outline_rounded,
+                        color: _red,
+                        size: 18.sp,
+                      ),
                       SizedBox(width: 8.w),
                       Expanded(
-                        child: Text(_error!, style: TextStyle(color: _red, fontSize: 13.sp)),
+                        child: Text(
+                          _error!,
+                          style: TextStyle(color: _red, fontSize: 13.sp),
+                        ),
                       ),
                     ],
                   ),
@@ -262,7 +295,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           ),
         ),
         SizedBox(height: 8.h),
-        Text(subtitle, style: TextStyle(fontSize: 14.sp, color: _textSecondary, height: 1.4)),
+        Text(
+          subtitle,
+          style: TextStyle(fontSize: 14.sp, color: _textSecondary, height: 1.4),
+        ),
         SizedBox(height: 28.h),
       ],
     );
@@ -272,7 +308,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _title('Quên mật khẩu', 'Nhập email đã đăng ký. Chúng tôi sẽ gửi mã xác nhận gồm 6 chữ số.'),
+        _title(
+          tr('Quên mật khẩu'),
+          tr(
+            'Nhập email đã đăng ký. Chúng tôi sẽ gửi mã xác nhận gồm 6 chữ số.',
+          ),
+        ),
         _field(
           controller: _emailCtrl,
           label: 'Email',
@@ -281,7 +322,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           onSubmitted: (_) => _sendCode(),
         ),
         SizedBox(height: 24.h),
-        _primaryButton('Gửi mã xác nhận', () => _sendCode()),
+        _primaryButton(tr('Gửi mã xác nhận'), () => _sendCode()),
       ],
     );
   }
@@ -291,8 +332,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _title(
-          'Nhập mã xác nhận',
-          'Mã 6 số đã được gửi tới $_email. Mã có hiệu lực trong 10 phút — nhớ kiểm tra cả thư rác.',
+          tr('Nhập mã xác nhận'),
+          trf(
+            "Mã 6 số đã được gửi tới {0}. Mã có hiệu lực trong 10 phút — nhớ kiểm tra cả thư rác.",
+            [_email],
+          ),
         ),
         TextField(
           controller: _codeCtrl,
@@ -315,16 +359,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           decoration: _decoration(hint: '••••••').copyWith(counterText: ''),
         ),
         SizedBox(height: 24.h),
-        _primaryButton('Xác nhận', _verifyCode),
+        _primaryButton(tr('Xác nhận'), _verifyCode),
         SizedBox(height: 16.h),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('Chưa nhận được mã? ', style: TextStyle(color: _textSecondary, fontSize: 13.sp)),
+            Text(
+              tr('Chưa nhận được mã? '),
+              style: TextStyle(color: _textSecondary, fontSize: 13.sp),
+            ),
             GestureDetector(
-              onTap: (_resendIn > 0 || _loading) ? null : () => _sendCode(resend: true),
+              onTap: (_resendIn > 0 || _loading)
+                  ? null
+                  : () => _sendCode(resend: true),
               child: Text(
-                _resendIn > 0 ? 'Gửi lại sau ${_resendIn}s' : 'Gửi lại mã',
+                _resendIn > 0
+                    ? trf("Gửi lại sau {0}s", [_resendIn])
+                    : tr('Gửi lại mã'),
                 style: TextStyle(
                   color: _resendIn > 0 ? _textSecondary : _gold,
                   fontSize: 13.sp,
@@ -350,10 +401,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _title('Đặt mật khẩu mới', 'Mật khẩu mới cần có ít nhất $_minPasswordLength ký tự.'),
+        _title(
+          tr('Đặt mật khẩu mới'),
+          trf("Mật khẩu mới cần có ít nhất {0} ký tự.", [_minPasswordLength]),
+        ),
         _field(
           controller: _passCtrl,
-          label: 'Mật khẩu mới',
+          label: tr('Mật khẩu mới'),
           icon: Icons.lock_outline_rounded,
           obscure: _obscure,
           suffix: eye,
@@ -362,25 +416,32 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         SizedBox(height: 14.h),
         _field(
           controller: _confirmCtrl,
-          label: 'Xác nhận mật khẩu',
+          label: tr('Xác nhận mật khẩu'),
           icon: Icons.lock_reset_rounded,
           obscure: _obscure,
           onSubmitted: (_) => _resetPassword(),
         ),
         SizedBox(height: 24.h),
-        _primaryButton('Đặt lại mật khẩu', _resetPassword),
+        _primaryButton(tr('Đặt lại mật khẩu'), _resetPassword),
       ],
     );
   }
 
-  InputDecoration _decoration({String? label, String? hint, IconData? icon, Widget? suffix}) {
+  InputDecoration _decoration({
+    String? label,
+    String? hint,
+    IconData? icon,
+    Widget? suffix,
+  }) {
     return InputDecoration(
       labelText: label,
       hintText: hint,
       hintStyle: const TextStyle(color: _textSecondary),
       labelStyle: TextStyle(color: _textSecondary, fontSize: 14.sp),
       floatingLabelStyle: const TextStyle(color: _gold),
-      prefixIcon: icon != null ? Icon(icon, color: _textSecondary, size: 20.sp) : null,
+      prefixIcon: icon != null
+          ? Icon(icon, color: _textSecondary, size: 20.sp)
+          : null,
       suffixIcon: suffix,
       filled: true,
       fillColor: _card,
@@ -430,15 +491,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           backgroundColor: _gold,
           foregroundColor: _bg,
           disabledBackgroundColor: _gold.withValues(alpha: 0.35),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14.r),
+          ),
         ),
         child: _loading
             ? SizedBox(
                 width: 22.w,
                 height: 22.w,
-                child: const CircularProgressIndicator(strokeWidth: 2.5, color: _bg),
+                child: const CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: _bg,
+                ),
               )
-            : Text(text, style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w700)),
+            : Text(
+                text,
+                style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w700),
+              ),
       ),
     );
   }

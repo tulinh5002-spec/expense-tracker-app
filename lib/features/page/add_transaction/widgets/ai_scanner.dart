@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
@@ -76,7 +77,7 @@ class AIScannerButton extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isOpen ? 'Đóng AI Scanner' : 'Dùng AI nhận diện',
+                      isOpen ? tr('Đóng AI Scanner') : tr('Dùng AI nhận diện'),
                       style: TextStyle(
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w700,
@@ -84,7 +85,7 @@ class AIScannerButton extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Chụp hoá đơn để tự động điền',
+                      tr('Chụp hoá đơn để tự động điền'),
                       style: TextStyle(
                         fontSize: 11.sp,
                         color: AppColors.textSecondary,
@@ -175,11 +176,22 @@ class AIScannerPanel extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     if (capturedImageBytes != null)
-                      Image.memory(capturedImageBytes!, fit: BoxFit.cover, width: double.infinity, height: double.infinity)
+                      Image.memory(
+                        capturedImageBytes!,
+                        fit: BoxFit.cover,
+                        width: double.infinity,
+                        height: double.infinity,
+                      )
                     else if (previewImageBytes != null)
-                      Image.memory(previewImageBytes!, fit: BoxFit.cover, width: double.infinity, height: double.infinity)
-                    else if (controller != null && controller!.value.isInitialized)
-                    // Nếu không có ảnh preview mới hiển thị Camera live
+                      Image.memory(
+                        previewImageBytes!,
+                        fit: BoxFit.cover,
+                        width: double.infinity,
+                        height: double.infinity,
+                      )
+                    else if (controller != null &&
+                        controller!.value.isInitialized)
+                      // Nếu không có ảnh preview mới hiển thị Camera live
                       Center(
                         child: AspectRatio(
                           aspectRatio: controller!.value.aspectRatio,
@@ -187,7 +199,19 @@ class AIScannerPanel extends StatelessWidget {
                         ),
                       )
                     else if (cameraError != null)
-                      Center(child: Padding(padding: EdgeInsets.all(16.w), child: Text(cameraError!, textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 12.sp))))
+                      Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(16.w),
+                          child: Text(
+                            cameraError!,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12.sp,
+                            ),
+                          ),
+                        ),
+                      )
                     else
                       const Center(
                         child: CircularProgressIndicator(color: AppColors.gold),
@@ -238,19 +262,54 @@ class AIScannerPanel extends StatelessWidget {
                           ),
                         ),
                       ),
-                    if (capturedImage == null && controller != null && controller!.value.isInitialized && !isScanning)
-                      Positioned.fill(child: LayoutBuilder(builder: (context, constraints) => GestureDetector(behavior: HitTestBehavior.opaque, onTapDown: (details) => onFocus?.call(details, constraints.biggest), child: const SizedBox.expand()))),
-                    if (capturedImage == null && controller != null && controller!.value.isInitialized)
-                      Positioned(top: 10.h, right: 10.w, child: IconButton.filledTonal(onPressed: onFlashToggle, icon: Icon(flashEnabled ? Icons.flash_on : Icons.flash_off), tooltip: 'Bật/tắt flash')),
+                    if (capturedImage == null &&
+                        controller != null &&
+                        controller!.value.isInitialized &&
+                        !isScanning)
+                      Positioned.fill(
+                        child: LayoutBuilder(
+                          builder: (context, constraints) => GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTapDown: (details) =>
+                                onFocus?.call(details, constraints.biggest),
+                            child: const SizedBox.expand(),
+                          ),
+                        ),
+                      ),
+                    if (capturedImage == null &&
+                        controller != null &&
+                        controller!.value.isInitialized)
+                      Positioned(
+                        top: 10.h,
+                        right: 10.w,
+                        child: IconButton.filledTonal(
+                          onPressed: onFlashToggle,
+                          icon: Icon(
+                            flashEnabled ? Icons.flash_on : Icons.flash_off,
+                          ),
+                          tooltip: tr('Bật/tắt flash'),
+                        ),
+                      ),
                     if (capturedImage == null && focusPoint != null)
                       Positioned(
-                        left: focusPoint!.dx * (MediaQuery.sizeOf(context).width - 40.w) - 18.w,
+                        left:
+                            focusPoint!.dx *
+                                (MediaQuery.sizeOf(context).width - 40.w) -
+                            18.w,
                         top: focusPoint!.dy * 200.h - 18.h,
-                        child: IgnorePointer(child: Container(
-                          width: 36.w,
-                          height: 36.w,
-                          decoration: BoxDecoration(border: Border.all(color: AppColors.gold, width: 2), borderRadius: BorderRadius.circular(6.r)),
-                        )),
+                        child: IgnorePointer(
+                          child: Container(
+                            width: 36.w,
+                            height: 36.w,
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: AppColors.gold,
+                                width: 2,
+                              ),
+                              borderRadius: BorderRadius.circular(6.r),
+                            ),
+                          ),
+                        ),
                       ),
 
                     // 4. HƯỚNG DẪN KHI CHƯA SCAN & CAMERA CHƯA SẴN SÀNG
@@ -280,7 +339,7 @@ class AIScannerPanel extends StatelessWidget {
                             ),
                             SizedBox(height: 10.h),
                             Text(
-                              'Đang khởi động camera...',
+                              tr('Đang khởi động camera...'),
                               style: TextStyle(
                                 fontSize: 12.sp,
                                 color: AppColors.textSecondary,
@@ -315,7 +374,7 @@ class AIScannerPanel extends StatelessWidget {
                               ),
                               SizedBox(width: 8.w),
                               Text(
-                                'AI đang nhận diện...',
+                                tr('AI đang nhận diện...'),
                                 style: TextStyle(
                                   fontSize: 12.sp,
                                   color: AppColors.gold,
@@ -335,38 +394,62 @@ class AIScannerPanel extends StatelessWidget {
             if (capturedImage != null)
               Padding(
                 padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
-                child: Row(children: [
-                  Expanded(child: _actionBtn(icon: Icons.refresh, label: 'Chụp lại', color: AppColors.blue, onTap: onRetake)),
-                  SizedBox(width: 8.w),
-                  Expanded(child: _actionBtn(icon: Icons.crop, label: 'Cắt ảnh', color: AppColors.green, onTap: onCrop)),
-                  SizedBox(width: 8.w),
-                  Expanded(child: _actionBtn(icon: Icons.check, label: 'Đọc ảnh', color: AppColors.gold, onTap: onUsePhoto)),
-                ]),
-              ),
-            if (capturedImage == null) Padding(
-              padding: EdgeInsets.all(16.w),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _actionBtn(
-                      icon: Icons.camera_alt_rounded,
-                      label: 'Chụp hoá đơn',
-                      color: AppColors.gold,
-                      onTap: isScanning ? null : onCapture,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _actionBtn(
+                        icon: Icons.refresh,
+                        label: tr('Chụp lại'),
+                        color: AppColors.blue,
+                        onTap: onRetake,
+                      ),
                     ),
-                  ),
-                  SizedBox(width: 12.w),
-                  Expanded(
-                    child: _actionBtn(
-                      icon: Icons.photo_library_outlined,
-                      label: 'Chọn ảnh',
-                      color: AppColors.blue,
-                      onTap: isScanning ? null : onPickImage,
+                    SizedBox(width: 8.w),
+                    Expanded(
+                      child: _actionBtn(
+                        icon: Icons.crop,
+                        label: tr('Cắt ảnh'),
+                        color: AppColors.green,
+                        onTap: onCrop,
+                      ),
                     ),
-                  ),
-                ],
+                    SizedBox(width: 8.w),
+                    Expanded(
+                      child: _actionBtn(
+                        icon: Icons.check,
+                        label: tr('Đọc ảnh'),
+                        color: AppColors.gold,
+                        onTap: onUsePhoto,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
+            if (capturedImage == null)
+              Padding(
+                padding: EdgeInsets.all(16.w),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _actionBtn(
+                        icon: Icons.camera_alt_rounded,
+                        label: tr('Chụp hoá đơn'),
+                        color: AppColors.gold,
+                        onTap: isScanning ? null : onCapture,
+                      ),
+                    ),
+                    SizedBox(width: 12.w),
+                    Expanded(
+                      child: _actionBtn(
+                        icon: Icons.photo_library_outlined,
+                        label: tr('Chọn ảnh'),
+                        color: AppColors.blue,
+                        onTap: isScanning ? null : onPickImage,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
 
             // --- GỢI Ý ---
             Padding(
@@ -387,7 +470,9 @@ class AIScannerPanel extends StatelessWidget {
                     SizedBox(width: 8.w),
                     Expanded(
                       child: Text(
-                        'AI có thể nhận diện: số tiền, tên cửa hàng, ngày giao dịch từ hoá đơn',
+                        tr(
+                          'AI có thể nhận diện: số tiền, tên cửa hàng, ngày giao dịch từ hoá đơn',
+                        ),
                         style: TextStyle(
                           fontSize: 11.sp,
                           color: AppColors.textSecondary,

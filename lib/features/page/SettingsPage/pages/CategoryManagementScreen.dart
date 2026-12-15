@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -94,9 +95,9 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
       widget.onChanged();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Không thể tải danh mục: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(trf("Không thể tải danh mục: {0}", [e]))),
+        );
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -124,7 +125,9 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20.r),
               ),
-              title: Text(category == null ? 'THÊM DANH MỤC' : 'SỬA DANH MỤC'),
+              title: Text(
+                category == null ? tr('THÊM DANH MỤC') : tr('SỬA DANH MỤC'),
+              ),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -132,21 +135,21 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
                   children: [
                     TextField(
                       controller: nameController,
-                      decoration: const InputDecoration(
-                        labelText: 'Tên danh mục',
-                        hintText: 'Ví dụ: Cà phê',
+                      decoration: InputDecoration(
+                        labelText: tr('Tên danh mục'),
+                        hintText: tr('Ví dụ: Cà phê'),
                       ),
                     ),
                     SizedBox(height: 16.h),
                     SegmentedButton<CategoryType>(
-                      segments: const [
+                      segments: [
                         ButtonSegment(
                           value: CategoryType.expense,
-                          label: Text('Chi tiêu'),
+                          label: Text(tr('Chi tiêu')),
                         ),
                         ButtonSegment(
                           value: CategoryType.income,
-                          label: Text('Thu nhập'),
+                          label: Text(tr('Thu nhập')),
                         ),
                       ],
                       selected: {selectedType},
@@ -155,7 +158,7 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
                       },
                     ),
                     SizedBox(height: 16.h),
-                    const Text('Biểu tượng'),
+                    Text(tr('Biểu tượng')),
                     SizedBox(height: 8.h),
                     Wrap(
                       spacing: 8.w,
@@ -189,7 +192,7 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
                       }).toList(),
                     ),
                     SizedBox(height: 16.h),
-                    const Text('Màu'),
+                    Text(tr('Màu')),
                     SizedBox(height: 8.h),
                     Wrap(
                       spacing: 10.w,
@@ -219,11 +222,11 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext, false),
-                  child: const Text('Huỷ'),
+                  child: Text(tr('Huỷ')),
                 ),
                 ElevatedButton(
                   onPressed: () => Navigator.pop(dialogContext, true),
-                  child: Text(category == null ? 'Thêm' : 'Lưu'),
+                  child: Text(category == null ? tr('Thêm') : tr('Lưu')),
                 ),
               ],
             );
@@ -242,7 +245,7 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
     if (name.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Vui lòng nhập tên danh mục')),
+          SnackBar(content: Text(tr('Vui lòng nhập tên danh mục'))),
         );
       }
       return;
@@ -257,7 +260,7 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
       )) {
         if (mounted)
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Danh mục này đã tồn tại')),
+            SnackBar(content: Text(tr('Danh mục này đã tồn tại'))),
           );
         return;
       }
@@ -281,9 +284,9 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
       await _reload();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Không thể lưu danh mục: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(trf("Không thể lưu danh mục: {0}", [e]))),
+        );
       }
     }
   }
@@ -293,19 +296,18 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: SettingsColors.card,
-        title: const Text('XOÁ DANH MỤC'),
-        content: Text('Bạn có chắc muốn xoá "${category.name}"?'),
+        title: Text(tr('XOÁ DANH MỤC')),
+        content: Text(
+          trf("Bạn có chắc muốn xoá \"{0}\"?", [category.displayName]),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Huỷ'),
+            child: Text(tr('Huỷ')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text(
-              'Xoá',
-              style: TextStyle(color: SettingsColors.red),
-            ),
+            child: Text(tr('Xoá'), style: TextStyle(color: SettingsColors.red)),
           ),
         ],
       ),
@@ -313,7 +315,11 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
 
     if (confirmed != true) return;
     try {
-      for (final collection in ['Transactions', 'Budgets', 'RecurringReminders']) {
+      for (final collection in [
+        'Transactions',
+        'Budgets',
+        'RecurringReminders',
+      ]) {
         final references = await FirebaseFirestore.instance
             .collection(collection)
             .where('userId', isEqualTo: widget.userId)
@@ -323,9 +329,11 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
         if (references.docs.isNotEmpty) {
           if (mounted)
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
+              SnackBar(
                 content: Text(
-                  'Danh mục đang dùng trong giao dịch, ngân sách hoặc nhắc nhở. Hãy chuyển dữ liệu trước khi xoá.',
+                  tr(
+                    'Danh mục đang dùng trong giao dịch, ngân sách hoặc nhắc nhở. Hãy chuyển dữ liệu trước khi xoá.',
+                  ),
                 ),
               ),
             );
@@ -336,9 +344,9 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
       await _reload();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Không thể xoá danh mục: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(trf("Không thể xoá danh mục: {0}", [e]))),
+        );
       }
     }
   }
@@ -350,11 +358,11 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
       appBar: AppBar(
         backgroundColor: SettingsColors.bg,
         foregroundColor: SettingsColors.textPrimary,
-        title: const Text('Danh mục chi tiêu'),
+        title: Text(tr('Danh mục chi tiêu')),
         centerTitle: true,
         actions: [
           IconButton(
-            tooltip: 'Thêm danh mục',
+            tooltip: tr('Thêm danh mục'),
             onPressed: () => _showCategoryDialog(),
             icon: const Icon(Icons.add_circle_outline),
           ),
@@ -365,7 +373,7 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
         backgroundColor: SettingsColors.gold,
         foregroundColor: Colors.black,
         icon: const Icon(Icons.add),
-        label: const Text('Thêm danh mục'),
+        label: Text(tr('Thêm danh mục')),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -387,9 +395,9 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
                   onTap: isDefault
                       ? () {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                               content: Text(
-                                'Danh mục mặc định không thể chỉnh sửa',
+                                tr('Danh mục mặc định không thể chỉnh sửa'),
                               ),
                             ),
                           );
@@ -428,7 +436,7 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
                         ),
                         SizedBox(height: 8.h),
                         Text(
-                          category.name,
+                          category.displayName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
@@ -441,8 +449,8 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
                         SizedBox(height: 3.h),
                         Text(
                           category.type == CategoryType.income
-                              ? 'Thu nhập'
-                              : 'Chi tiêu',
+                              ? tr('Thu nhập')
+                              : tr('Chi tiêu'),
                           style: TextStyle(
                             color: color,
                             fontSize: 9.sp,

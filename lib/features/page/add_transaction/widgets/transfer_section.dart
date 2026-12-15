@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -42,10 +43,12 @@ class TransferSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sameWallet = fromWallet != null &&
+    final sameWallet =
+        fromWallet != null &&
         toWallet != null &&
         fromWallet!.id == toWallet!.id;
-    final showSummary = fromWallet != null &&
+    final showSummary =
+        fromWallet != null &&
         toWallet != null &&
         !sameWallet &&
         amountText.isNotEmpty;
@@ -55,7 +58,7 @@ class TransferSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _sectionLabel('Chuyển tiền'),
+          _sectionLabel(tr('Chuyển tiền')),
           SizedBox(height: 12.h),
           Container(
             padding: EdgeInsets.all(16.w),
@@ -67,7 +70,7 @@ class TransferSection extends StatelessWidget {
             child: Column(
               children: [
                 _walletRow(
-                  label: 'Từ ví',
+                  label: tr('Từ ví'),
                   selected: fromWallet,
                   other: toWallet,
                   onTap: (w) {
@@ -90,12 +93,16 @@ class TransferSection extends StatelessWidget {
                             color: AppColors.blue.withValues(alpha: 0.12),
                             shape: BoxShape.circle,
                             border: Border.all(
-                                color: AppColors.blue.withValues(alpha: 0.35),
-                                width: 1.5.w),
+                              color: AppColors.blue.withValues(alpha: 0.35),
+                              width: 1.5.w,
+                            ),
                           ),
                           child: Center(
-                            child: Icon(Icons.swap_vert_rounded,
-                                color: AppColors.blue, size: 20.sp),
+                            child: Icon(
+                              Icons.swap_vert_rounded,
+                              color: AppColors.blue,
+                              size: 20.sp,
+                            ),
                           ),
                         ),
                       ),
@@ -105,7 +112,7 @@ class TransferSection extends StatelessWidget {
                   ),
                 ),
                 _walletRow(
-                  label: 'Đến ví',
+                  label: tr('Đến ví'),
                   selected: toWallet,
                   other: fromWallet,
                   onTap: (w) => onToChanged(w),
@@ -118,23 +125,26 @@ class TransferSection extends StatelessWidget {
           if (sameWallet) ...[
             SizedBox(height: 10.h),
             Container(
-              padding:
-              EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
               decoration: BoxDecoration(
                 color: AppColors.red.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(10.r),
                 border: Border.all(
-                    color: AppColors.red.withValues(alpha: 0.25), width: 1.w),
+                  color: AppColors.red.withValues(alpha: 0.25),
+                  width: 1.w,
+                ),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.warning_amber_rounded,
-                      color: AppColors.red, size: 15.sp),
+                  Icon(
+                    Icons.warning_amber_rounded,
+                    color: AppColors.red,
+                    size: 15.sp,
+                  ),
                   SizedBox(width: 8.w),
                   Text(
-                    'Ví nguồn và ví đích không được trùng nhau',
-                    style:
-                    TextStyle(fontSize: 11.sp, color: AppColors.red),
+                    tr('Ví nguồn và ví đích không được trùng nhau'),
+                    style: TextStyle(fontSize: 11.sp, color: AppColors.red),
                   ),
                 ],
               ),
@@ -145,47 +155,55 @@ class TransferSection extends StatelessWidget {
           if (showSummary) ...[
             SizedBox(height: 10.h),
             Container(
-              padding:
-              EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
               decoration: BoxDecoration(
                 color: AppColors.blue.withValues(alpha: 0.07),
                 borderRadius: BorderRadius.circular(12.r),
                 border: Border.all(
-                    color: AppColors.blue.withValues(alpha: 0.2), width: 1.w),
+                  color: AppColors.blue.withValues(alpha: 0.2),
+                  width: 1.w,
+                ),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.info_outline_rounded,
-                      color: AppColors.blue, size: 14.sp),
+                  Icon(
+                    Icons.info_outline_rounded,
+                    color: AppColors.blue,
+                    size: 14.sp,
+                  ),
                   SizedBox(width: 8.w),
                   Expanded(
                     child: RichText(
                       text: TextSpan(
                         style: TextStyle(
-                            fontSize: 11.sp,
-                            color: AppColors.textSecondary),
+                          fontSize: 11.sp,
+                          color: AppColors.textSecondary,
+                        ),
                         children: [
-                          const TextSpan(text: 'Chuyển '),
+                          TextSpan(text: tr('Chuyển ')),
                           TextSpan(
                             text: '$amountText ₫ ',
                             style: TextStyle(
-                                color: AppColors.blue,
-                                fontWeight: FontWeight.w600),
+                              color: AppColors.blue,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                          const TextSpan(text: 'từ '),
+                          TextSpan(text: tr('từ ')),
                           TextSpan(
                             text:
-                            '${fromWallet!.icon} ${fromWallet!.name} ',
+                                '${fromWallet!.icon} ${fromWallet!.walletLabel} ',
                             style: TextStyle(
-                                color: AppColors.textPrimary,
-                                fontWeight: FontWeight.w500),
+                              color: AppColors.textPrimary,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                           const TextSpan(text: '→ '),
                           TextSpan(
-                            text: '${toWallet!.icon} ${toWallet!.name}',
+                            text: '${toWallet!.icon} ${toWallet!.walletLabel}',
                             style: TextStyle(
-                                color: AppColors.textPrimary,
-                                fontWeight: FontWeight.w500),
+                              color: AppColors.textPrimary,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ],
                       ),
@@ -209,9 +227,10 @@ class TransferSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: TextStyle(
-                fontSize: 11.sp, color: AppColors.textSecondary)),
+        Text(
+          label,
+          style: TextStyle(fontSize: 11.sp, color: AppColors.textSecondary),
+        ),
         SizedBox(height: 8.h),
         SizedBox(
           height: 60.h,
@@ -233,7 +252,9 @@ class TransferSection extends StatelessWidget {
                     duration: const Duration(milliseconds: 180),
                     margin: EdgeInsets.only(right: 10.w),
                     padding: EdgeInsets.symmetric(
-                        horizontal: 14.w, vertical: 8.h),
+                      horizontal: 14.w,
+                      vertical: 8.h,
+                    ),
                     decoration: BoxDecoration(
                       color: isSelected
                           ? color.withValues(alpha: 0.14)
@@ -255,7 +276,7 @@ class TransferSection extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              w.name,
+                              w.walletLabel,
                               style: TextStyle(
                                 fontSize: 12.sp,
                                 fontWeight: FontWeight.w600,
@@ -293,9 +314,10 @@ class TransferSection extends StatelessWidget {
     decoration: BoxDecoration(
       border: Border(
         bottom: BorderSide(
-            color: AppColors.border,
-            width: 1,
-            style: BorderStyle.solid),
+          color: AppColors.border,
+          width: 1,
+          style: BorderStyle.solid,
+        ),
       ),
     ),
   );

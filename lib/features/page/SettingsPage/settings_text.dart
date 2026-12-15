@@ -1,3 +1,11 @@
+import '../../../data/model/WalletModel.dart';
+import '../../../data/model/CategoryModel.dart';
+import 'package:flutter/foundation.dart';
+import 'app_labels.dart';
+
+final appLanguage = ValueNotifier<String>('vi');
+String tr(String key) => SettingsText(appLanguage.value)(key);
+
 const languages = {
   'vi': 'Tiếng Việt',
   'en': 'English',
@@ -168,11 +176,11 @@ const _labels = <String, List<String>>{
   ],
   "⚙️  Ứng dụng": ["⚙️  App", "⚙️  アプリ", "⚙️  앱", "⚙️  应用"],
   "Ngôn ngữ": ["Language", "言語", "언어", "语言"],
-  "Áp dụng cho Cài đặt và thanh điều hướng": [
-    "Applies to Settings and navigation",
-    "設定とナビに適用",
-    "설정과 탐색 메뉴에 적용",
-    "适用于设置和导航栏",
+  "Áp dụng cho giao diện ứng dụng. Nội dung bạn nhập được giữ nguyên.": [
+    "Applies across the app. Your own entries stay unchanged.",
+    "アプリ全体に適用します。入力内容は変更されません。",
+    "앱 전체에 적용됩니다. 입력 내용은 유지됩니다.",
+    "适用于整个应用。您输入的内容保持不变。",
   ],
   "Đơn vị tiền tệ": ["Display currency", "表示通貨", "표시 통화", "显示货币"],
   "Sao lưu dữ liệu": ["Back up data", "バックアップ", "데이터 백업", "备份数据"],
@@ -343,7 +351,7 @@ class SettingsText {
                     "Dùng Face ID, vân tay hoặc mã khóa thiết bị để tiếp tục.",
               }[vi] ??
               vi)
-        : _labels[vi]?[index - 1] ?? vi;
+        : (_labels[vi] ?? appLabels[vi])?[index - 1] ?? vi;
   }
 
   String pick(String vi, String en, String ja, String ko, String zh) =>
@@ -354,4 +362,21 @@ class SettingsText {
         'zh' => zh,
         _ => vi,
       };
+}
+
+String trf(String key, List<Object?> args) => tr(key).replaceAllMapped(
+  RegExp(r'\{(\d+)\}'),
+  (m) => args[int.parse(m[1]!)].toString(),
+);
+
+extension CategoryLabel on CategoryModel {
+  String get displayName {
+    final n = int.tryParse(id);
+    return n != null && n >= 1 && n <= 20 ? tr(name) : name;
+  }
+}
+
+extension WalletLabel on WalletModel {
+  String get walletLabel =>
+      type == WalletType.cash && name == 'Tiền mặt' ? tr(name) : name;
 }

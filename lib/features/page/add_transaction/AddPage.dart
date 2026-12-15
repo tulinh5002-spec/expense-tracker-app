@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import '../planning/voice_entry.dart';
 import 'formatters/vnd_formatter.dart';
 import 'dart:typed_data';
@@ -128,12 +129,13 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
       end: 1.05,
     ).animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
   }
+
   Future<void> _initCamera() async {
     // Trên web, yêu cầu camera trực tiếp từ nút chụp để tránh Safari/iOS
     // chặn quyền do không có tương tác người dùng.
     if (kIsWeb) {
       if (mounted) {
-        setState(() => _cameraError = 'Nhấn “Chụp hóa đơn” để mở camera');
+        setState(() => _cameraError = tr('Nhấn “Chụp hóa đơn” để mở camera'));
       }
       return;
     }
@@ -142,20 +144,36 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
     _cameraInitializing = true;
     try {
       _cameras = await availableCameras();
-      if (_cameras!.isEmpty) throw CameraException('NoCamera', 'Không tìm thấy camera.');
-      final camera = _cameras!.firstWhere((item) => item.lensDirection == CameraLensDirection.back, orElse: () => _cameras!.first);
-      final controller = CameraController(camera, ResolutionPreset.medium, enableAudio: false);
+      if (_cameras!.isEmpty)
+        throw CameraException('NoCamera', tr('Không tìm thấy camera.'));
+      final camera = _cameras!.firstWhere(
+        (item) => item.lensDirection == CameraLensDirection.back,
+        orElse: () => _cameras!.first,
+      );
+      final controller = CameraController(
+        camera,
+        ResolutionPreset.medium,
+        enableAudio: false,
+      );
       _cameraController = controller;
       await controller.initialize();
       if (mounted) setState(() => _cameraError = null);
     } on CameraException catch (e) {
-      if (mounted) setState(() => _cameraError = e.description ?? 'Không thể mở camera (${e.code}).');
+      if (mounted)
+        setState(
+          () => _cameraError =
+              e.description ?? trf("Không thể mở camera ({0}).", [e.code]),
+        );
     } catch (e) {
-      if (mounted) setState(() => _cameraError = 'Không thể khởi tạo camera: $e');
+      if (mounted)
+        setState(
+          () => _cameraError = trf("Không thể khởi tạo camera: {0}", [e]),
+        );
     } finally {
       _cameraInitializing = false;
     }
   }
+
   @override
   void dispose() {
     _cameraController?.dispose();
@@ -182,7 +200,7 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
   String _formatDate(DateTime d) {
     final now = DateTime.now();
     if (d.day == now.day && d.month == now.month && d.year == now.year) {
-      return 'Hôm nay';
+      return tr('Hôm nay');
     }
     return '${d.day}/${d.month}/${d.year}';
   }
@@ -220,16 +238,19 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
         });
       } catch (e) {
         if (mounted) {
-          setState(() => _cameraError =
-              'Không thể mở camera. Hãy cho phép Camera trong trình duyệt.');
-          _snack('Không thể mở camera: $e', color: AppColors.red);
+          setState(
+            () => _cameraError = tr(
+              'Không thể mở camera. Hãy cho phép Camera trong trình duyệt.',
+            ),
+          );
+          _snack(trf("Không thể mở camera: {0}", [e]), color: AppColors.red);
         }
       }
       return;
     }
 
     if (_cameraController == null || !_cameraController!.value.isInitialized) {
-      _snack('Camera chưa sẵn sàng', color: AppColors.red);
+      _snack(tr('Camera chưa sẵn sàng'), color: AppColors.red);
       return;
     }
 
@@ -253,40 +274,67 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
       _scanCtrl.stop();
       if (mounted) {
         setState(() => _isScanning = false);
-        _snack('Lỗi khi chụp ảnh: $e', color: AppColors.red);
+        _snack(trf("Lỗi khi chụp ảnh: {0}", [e]), color: AppColors.red);
       }
     }
   }
 
   Future<void> _toggleFlash() async {
     if (kIsWeb) {
-      _snack('Web dùng đèn flash theo thiết bị, không hỗ trợ điều khiển tại đây.', color: AppColors.red);
+      _snack(
+        tr(
+          'Web dùng đèn flash theo thiết bị, không hỗ trợ điều khiển tại đây.',
+        ),
+        color: AppColors.red,
+      );
       return;
     }
     final controller = _cameraController;
-    if (controller == null || !controller.value.isInitialized || _capturedImageBytes != null) return;
+    if (controller == null ||
+        !controller.value.isInitialized ||
+        _capturedImageBytes != null)
+      return;
     try {
       final enabled = !_flashEnabled;
       await controller.setFlashMode(enabled ? FlashMode.torch : FlashMode.off);
       if (mounted) setState(() => _flashEnabled = enabled);
     } on CameraException catch (e) {
-      if (mounted) _snack(e.description ?? 'Thiết bị không hỗ trợ flash.', color: AppColors.red);
+      if (mounted)
+        _snack(
+          e.description ?? tr('Thiết bị không hỗ trợ flash.'),
+          color: AppColors.red,
+        );
     }
   }
 
   Future<void> _focusCamera(TapDownDetails details, Size size) async {
     if (kIsWeb) return;
     final controller = _cameraController;
-    if (controller == null || !controller.value.isInitialized || _capturedImageBytes != null || size.isEmpty) return;
-    final point = Offset((details.localPosition.dx / size.width).clamp(0.0, 1.0), (details.localPosition.dy / size.height).clamp(0.0, 1.0));
+    if (controller == null ||
+        !controller.value.isInitialized ||
+        _capturedImageBytes != null ||
+        size.isEmpty)
+      return;
+    final point = Offset(
+      (details.localPosition.dx / size.width).clamp(0.0, 1.0),
+      (details.localPosition.dy / size.height).clamp(0.0, 1.0),
+    );
     setState(() => _focusPoint = point);
     try {
       await controller.setFocusPoint(point);
       await controller.setExposurePoint(point);
     } on CameraException catch (e) {
-      if (mounted) _snack(e.description ?? 'Không thể lấy nét tại vị trí này.', color: AppColors.red);
+      if (mounted)
+        _snack(
+          e.description ?? tr('Không thể lấy nét tại vị trí này.'),
+          color: AppColors.red,
+        );
     } catch (e) {
-      if (mounted) _snack('Thiết bị không hỗ trợ lấy nét chạm: $e', color: AppColors.red);
+      if (mounted)
+        _snack(
+          trf("Thiết bị không hỗ trợ lấy nét chạm: {0}", [e]),
+          color: AppColors.red,
+        );
     }
   }
 
@@ -332,14 +380,14 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
             orElse: () => _categories.first,
           );
         });
-        _snack('Đọc hóa đơn hoàn tất!');
+        _snack(tr('Đọc hóa đơn hoàn tất!'));
       } else {
-        _snack('AI không nhận diện được hóa đơn này', color: AppColors.red);
+        _snack(tr('AI không nhận diện được hóa đơn này'), color: AppColors.red);
       }
     } catch (e) {
       if (!mounted) return;
       debugPrint('Lỗi xử lý: $e');
-      _snack('Lỗi hệ thống khi quét ảnh', color: AppColors.red);
+      _snack(tr('Lỗi hệ thống khi quét ảnh'), color: AppColors.red);
     } finally {
       if (mounted) {
         setState(() {
@@ -351,14 +399,15 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
       }
     }
   }
+
   Future<XFile?> pickImageFromGallery() async {
     try {
       final ImagePicker picker = ImagePicker();
 
       final XFile? pickedFile = await picker.pickImage(
         source: ImageSource.gallery, // CHỈ lấy từ thư viện
-        imageQuality: 80,            // nén ảnh (0-100)
-        maxWidth: 1024,              // resize để giảm RAM
+        imageQuality: 80, // nén ảnh (0-100)
+        maxWidth: 1024, // resize để giảm RAM
       );
 
       if (pickedFile != null) {
@@ -371,6 +420,7 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
       return null;
     }
   }
+
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -399,41 +449,58 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
     context.read<WalletBloc>().add(AddWallet(wallet));
   }
 
+  bool _voiceOpen = false;
+
   Future<void> _voiceEntry() async {
-    final draft = await showDialog<VoiceDraft>(context:context,builder:(_)=>const VoiceEntry());
-    if(!mounted || draft==null)return;
-    setState((){
-      _txType=draft.type;
-      _selectedCat=_categories.where((c)=>c.id==draft.category && c.type.name==draft.type.name).firstOrNull;
-      _amountCtrl.text=VndFormatter.format(draft.amount);
-      _noteCtrl.text=draft.note;
-      _showScanner=false;
+    if (_voiceOpen || _isLoading) return;
+    _voiceOpen = true;
+    final draft = await showDialog<VoiceDraft>(
+      context: context,
+      builder: (_) => const VoiceEntry(),
+    ).whenComplete(() => _voiceOpen = false);
+    if (!mounted || draft == null) return;
+    setState(() {
+      _txType = draft.type;
+      _selectedCat = _categories
+          .where(
+            (c) => c.id == draft.category && c.type.name == draft.type.name,
+          )
+          .firstOrNull;
+      _amountCtrl.text = VndFormatter.format(draft.amount);
+      _noteCtrl.text = draft.note;
+      _showScanner = false;
     });
   }
 
   Future<void> _save() async {
+    if (_isLoading) return;
     // 1. Kiểm tra đầu vào (Validate)
     final amountText = _amountCtrl.text.replaceAll('.', '');
-    if (amountText.isEmpty || double.tryParse(amountText) == null || double.parse(amountText) <= 0) {
-      _snack('Vui lòng nhập số tiền hợp lệ', color: AppColors.red);
+    if (amountText.isEmpty ||
+        double.tryParse(amountText) == null ||
+        double.parse(amountText) <= 0) {
+      _snack(tr('Vui lòng nhập số tiền hợp lệ'), color: AppColors.red);
       return;
     }
 
     final transfer = _txType == TransactionType.transfer;
     final categoryId = transfer ? 'TRANSFER_SYSTEM' : _selectedCat?.id;
     if (categoryId == null) {
-      _snack('Vui lòng chọn danh mục', color: AppColors.red);
+      _snack(tr('Vui lòng chọn danh mục'), color: AppColors.red);
       return;
     }
 
     final wallet = transfer ? _transferFrom : _selectedWallet;
     final destination = transfer ? _transferTo : null;
     if (wallet == null) {
-      _snack('Vui lòng tạo hoặc chọn ví trước khi lưu', color: AppColors.red);
+      _snack(
+        tr('Vui lòng tạo hoặc chọn ví trước khi lưu'),
+        color: AppColors.red,
+      );
       return;
     }
     if (transfer && (destination == null || destination.id == wallet.id)) {
-      _snack('Vui lòng chọn hai ví khác nhau', color: AppColors.red);
+      _snack(tr('Vui lòng chọn hai ví khác nhau'), color: AppColors.red);
       return;
     }
     // 2. Bắt đầu quá trình lưu
@@ -457,13 +524,17 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
       if (mounted) {
         context.read<WalletBloc>().add(RefreshWallets(widget.userId));
         context.read<TransactionBloc>().add(RefreshTransactions(widget.userId));
-        _snack(_txType == TransactionType.transfer ? 'Chuyển tiền thành công!' : 'Đã lưu giao dịch!');
+        _snack(
+          _txType == TransactionType.transfer
+              ? tr('Chuyển tiền thành công!')
+              : tr('Đã lưu giao dịch!'),
+        );
 
         _amountCtrl.text = '';
         _noteCtrl.text = '';
       }
     } catch (e) {
-      _snack('Lỗi hệ thống: $e', color: AppColors.red);
+      _snack(trf("Lỗi hệ thống: {0}", [e]), color: AppColors.red);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -508,20 +579,24 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
               return options.where((w) => w.id == selected?.id).firstOrNull ??
                   options.firstOrNull;
             }
+
             _selectedWallet = resolve(_selectedWallet);
             _transferFrom = resolve(_transferFrom);
             _transferTo = resolve(_transferTo, excluding: _transferFrom?.id);
           } else if (state is WalletError) {
             return Center(
               child: TextButton(
-                onPressed: () => context.read<WalletBloc>().add(LoadWallets(widget.userId)),
-                child: const Text('Không thể tải ví. Nhấn để thử lại'),
+                onPressed: () =>
+                    context.read<WalletBloc>().add(LoadWallets(widget.userId)),
+                child: Text(tr('Không thể tải ví. Nhấn để thử lại')),
               ),
             );
           }
 
-          final needsWallet = currentWallets.isEmpty ||
-              (_txType == TransactionType.transfer && currentWallets.length < 2);
+          final needsWallet =
+              currentWallets.isEmpty ||
+              (_txType == TransactionType.transfer &&
+                  currentWallets.length < 2);
           return FadeTransition(
             opacity: _fadeAnim,
             child: SafeArea(
@@ -532,12 +607,18 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
                   SliverToBoxAdapter(child: SizedBox(height: 20.h)),
                   SliverToBoxAdapter(child: _buildTypeSelector(currentWallets)),
                   if (_txType != TransactionType.transfer)
-                    SliverToBoxAdapter(child: Center(child: TextButton.icon(
-                      onPressed:_isLoading?null:_voiceEntry,
-                      style:TextButton.styleFrom(foregroundColor:AppColors.gold),
-                      icon:const Icon(Icons.mic_none_rounded),
-                      label:const Text('Nhập nhanh bằng giọng nói'),
-                    ))),
+                    SliverToBoxAdapter(
+                      child: Center(
+                        child: TextButton.icon(
+                          onPressed: _isLoading ? null : _voiceEntry,
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.gold,
+                          ),
+                          icon: const Icon(Icons.mic_none_rounded),
+                          label: Text(tr('Nhập nhanh bằng giọng nói')),
+                        ),
+                      ),
+                    ),
                   SliverToBoxAdapter(child: SizedBox(height: 20.h)),
                   SliverToBoxAdapter(
                     child: AmountSection(
@@ -563,9 +644,9 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
                           isScanning: _isScanning,
                           scanAnim: _scanAnim,
                           onCapture: _startAIScan,
-                          onPickImage: () async{
+                          onPickImage: () async {
                             final imageFile = await pickImageFromGallery();
-                            if(imageFile != null){
+                            if (imageFile != null) {
                               setState(() {
                                 _showScanner = true;
                               });
@@ -573,7 +654,7 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
                                 processDetailed(imageFile);
                               });
                             }
-                            },
+                          },
                           controller: _cameraController,
                           previewImageBytes: _previewImageBytes,
                           capturedImageBytes: _capturedImageBytes,
@@ -609,11 +690,14 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
                           if (needsWallet)
                             OutlinedButton.icon(
                               onPressed: _createWallet,
-                              icon: const Icon(Icons.add, color: AppColors.gold),
+                              icon: const Icon(
+                                Icons.add,
+                                color: AppColors.gold,
+                              ),
                               label: Text(
                                 currentWallets.isEmpty
-                                    ? 'Tạo ví để lưu giao dịch'
-                                    : 'Thêm ví thứ hai để chuyển tiền',
+                                    ? tr('Tạo ví để lưu giao dịch')
+                                    : tr('Thêm ví thứ hai để chuyển tiền'),
                                 style: const TextStyle(color: AppColors.gold),
                               ),
                             )
@@ -686,7 +770,7 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Thêm giao dịch',
+                tr('Thêm giao dịch'),
                 style: TextStyle(
                   fontSize: 22.sp,
                   fontWeight: FontWeight.w800,
@@ -694,7 +778,7 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
                 ),
               ),
               Text(
-                'Nhập thủ công hoặc dùng AI',
+                tr('Nhập thủ công hoặc dùng AI'),
                 style: TextStyle(
                   fontSize: 12.sp,
                   color: AppColors.textSecondary,
@@ -752,7 +836,7 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
             _typeTab(
               TransactionType.income,
               '↑',
-              'Thu nhập',
+              tr('Thu nhập'),
               AppColors.green,
               wallets,
             ),
@@ -760,7 +844,7 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
             _typeTab(
               TransactionType.expense,
               '↓',
-              'Chi tiêu',
+              tr('Chi tiêu'),
               AppColors.red,
               wallets,
             ),
@@ -768,7 +852,7 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
             _typeTab(
               TransactionType.transfer,
               '⇄',
-              'Chuyển',
+              tr('Chuyển'),
               AppColors.blue,
               wallets,
             ),
@@ -793,10 +877,14 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
           duration: const Duration(milliseconds: 220),
           height: 44.h,
           decoration: BoxDecoration(
-            color: isSelected ? color.withValues(alpha: 0.15) : Colors.transparent,
+            color: isSelected
+                ? color.withValues(alpha: 0.15)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(12.r),
             border: Border.all(
-              color: isSelected ? color.withValues(alpha: 0.45) : Colors.transparent,
+              color: isSelected
+                  ? color.withValues(alpha: 0.45)
+                  : Colors.transparent,
               width: 1.w,
             ),
           ),
@@ -833,7 +921,7 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _label('Ngày giao dịch'),
+          _label(tr('Ngày giao dịch')),
           SizedBox(height: 10.h),
           GestureDetector(
             onTap: _pickDate,
@@ -882,14 +970,14 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _label('Ghi chú (tuỳ chọn)'),
+          _label(tr('Ghi chú (tuỳ chọn)')),
           SizedBox(height: 10.h),
           TextField(
             controller: _noteCtrl,
             maxLines: 3,
             style: TextStyle(color: AppColors.textPrimary, fontSize: 14.sp),
             decoration: InputDecoration(
-              hintText: 'Thêm ghi chú cho giao dịch này...',
+              hintText: tr('Thêm ghi chú cho giao dịch này...'),
               hintStyle: TextStyle(
                 color: AppColors.textSecondary.withValues(alpha: 0.5),
               ),
@@ -951,10 +1039,10 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
                     SizedBox(width: 8.w),
                     Text(
                       _txType == TransactionType.income
-                          ? 'Lưu thu nhập'
+                          ? tr('Lưu thu nhập')
                           : _txType == TransactionType.expense
-                          ? 'Lưu chi tiêu'
-                          : 'Lưu chuyển khoản',
+                          ? tr('Lưu chi tiêu')
+                          : tr('Lưu chuyển khoản'),
                       style: TextStyle(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w700,
@@ -990,13 +1078,17 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
         compressQuality: 90,
         uiSettings: [
           AndroidUiSettings(
-            toolbarTitle: 'Cắt hóa đơn',
+            toolbarTitle: tr('Cắt hóa đơn'),
             toolbarColor: AppColors.bg,
             toolbarWidgetColor: Colors.white,
             lockAspectRatio: false,
             hideBottomControls: false,
           ),
-          IOSUiSettings(title: 'Cắt hóa đơn', doneButtonTitle: 'Xong', cancelButtonTitle: 'Huỷ'),
+          IOSUiSettings(
+            title: tr('Cắt hóa đơn'),
+            doneButtonTitle: 'Xong',
+            cancelButtonTitle: tr('Huỷ'),
+          ),
           WebUiSettings(context: context, presentStyle: WebPresentStyle.dialog),
         ],
       );
@@ -1012,7 +1104,7 @@ class _AddPageState extends State<AddPage> with TickerProviderStateMixin {
       await processDetailed(xFile);
     } catch (e) {
       if (mounted) {
-        _snack('Không thể cắt ảnh: $e', color: AppColors.red);
+        _snack(trf("Không thể cắt ảnh: {0}", [e]), color: AppColors.red);
       }
     }
   }

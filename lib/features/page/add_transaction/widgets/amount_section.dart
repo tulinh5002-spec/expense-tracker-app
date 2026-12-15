@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -18,9 +19,12 @@ class AmountSection extends StatelessWidget {
 
   Color get _txColor {
     switch (txType) {
-      case TransactionType.income:   return AppColors.green;
-      case TransactionType.expense:  return AppColors.red;
-      case TransactionType.transfer: return AppColors.blue;
+      case TransactionType.income:
+        return AppColors.green;
+      case TransactionType.expense:
+        return AppColors.red;
+      case TransactionType.transfer:
+        return AppColors.blue;
     }
   }
 
@@ -32,18 +36,24 @@ class AmountSection extends StatelessWidget {
         padding: EdgeInsets.all(20.w),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [_txColor.withValues(alpha: 0.08), _txColor.withValues(alpha: 0.03)],
+            colors: [
+              _txColor.withValues(alpha: 0.08),
+              _txColor.withValues(alpha: 0.03),
+            ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(24.r),
-          border: Border.all(color: _txColor.withValues(alpha: 0.25), width: 1.5.w),
+          border: Border.all(
+            color: _txColor.withValues(alpha: 0.25),
+            width: 1.5.w,
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Số tiền',
+              tr('Số tiền'),
               style: TextStyle(fontSize: 12.sp, color: AppColors.textSecondary),
             ),
             SizedBox(height: 8.h),
@@ -106,11 +116,17 @@ class AmountSection extends StatelessWidget {
                 return GestureDetector(
                   onTap: () => controller.text = VndFormatter.format(v),
                   child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 5.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 12.w,
+                      vertical: 5.h,
+                    ),
                     decoration: BoxDecoration(
                       color: _txColor.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(20.r),
-                      border: Border.all(color: _txColor.withValues(alpha: 0.25), width: 1.w),
+                      border: Border.all(
+                        color: _txColor.withValues(alpha: 0.25),
+                        width: 1.w,
+                      ),
                     ),
                     child: Text(
                       v >= 1000 ? '${v ~/ 1000}K' : '$v',

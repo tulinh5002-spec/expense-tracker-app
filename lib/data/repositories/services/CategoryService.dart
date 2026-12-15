@@ -8,6 +8,7 @@ import '../../model/CategoryModel.dart';
 /// Nếu chưa có hoặc lỗi mạng, app giữ danh mục mặc định trong SampleData.
 class CategoryService {
   CategoryService._();
+  static final Future<void> ready = load();
 
   static Future<void> load() async {
     try {

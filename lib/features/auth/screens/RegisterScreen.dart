@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -117,19 +118,19 @@ class _RegisterScreenState extends State<RegisterScreen>
   // ── Kiểm tra độ mạnh mật khẩu ───────────────────────────────────
   // Trả về null nếu hợp lệ, trả về thông báo lỗi nếu không hợp lệ
   String? _validatePasswordStrength(String password) {
-    if (password.isEmpty) return 'Vui lòng nhập mật khẩu';
-    if (password.length < 8) return 'Mật khẩu phải có ít nhất 8 ký tự';
+    if (password.isEmpty) return tr('Vui lòng nhập mật khẩu');
+    if (password.length < 8) return tr('Mật khẩu phải có ít nhất 8 ký tự');
     if (!password.contains(RegExp(r'[A-Z]'))) {
-      return 'Mật khẩu phải có ít nhất 1 chữ hoa (A–Z)';
+      return tr('Mật khẩu phải có ít nhất 1 chữ hoa (A–Z)');
     }
     if (!password.contains(RegExp(r'[a-z]'))) {
-      return 'Mật khẩu phải có ít nhất 1 chữ thường (a–z)';
+      return tr('Mật khẩu phải có ít nhất 1 chữ thường (a–z)');
     }
     if (!password.contains(RegExp(r'[0-9]'))) {
-      return 'Mật khẩu phải có ít nhất 1 chữ số (0–9)';
+      return tr('Mật khẩu phải có ít nhất 1 chữ số (0–9)');
     }
     if (!password.contains(RegExp(r'[!@#\$%^&*(),.?":{}|<>]'))) {
-      return 'Mật khẩu phải có ít nhất 1 ký tự đặc biệt (!@#\$...)';
+      return tr('Mật khẩu phải có ít nhất 1 ký tự đặc biệt (!@#\$...)');
     }
     return null;
   }
@@ -153,9 +154,9 @@ class _RegisterScreenState extends State<RegisterScreen>
     String? cfmError;
 
     if (_confirmController.text.isEmpty) {
-      cfmError = 'Vui lòng xác nhận mật khẩu';
+      cfmError = tr('Vui lòng xác nhận mật khẩu');
     } else if (_confirmController.text != _passwordController.text) {
-      cfmError = 'Mật khẩu xác nhận không khớp';
+      cfmError = tr('Mật khẩu xác nhận không khớp');
     }
 
     setState(() {
@@ -198,9 +199,9 @@ class _RegisterScreenState extends State<RegisterScreen>
     try {
       UserCredential? userCredential = await FirebaseAuth.instance
           .createUserWithEmailAndPassword(
-        email: _emailController.text,
-        password: _passwordController.text,
-      );
+            email: _emailController.text,
+            password: _passwordController.text,
+          );
 
       await createUserDocument(userCredential);
 
@@ -208,7 +209,7 @@ class _RegisterScreenState extends State<RegisterScreen>
 
       displayMessageToUser(
         context,
-        'Tạo tài khoản thành công',
+        tr('Tạo tài khoản thành công'),
         isSuccess: true,
         onOk: () => Navigator.pop(context),
       );
@@ -227,21 +228,21 @@ class _RegisterScreenState extends State<RegisterScreen>
   String _getFirebaseErrorMessage(FirebaseAuthException e) {
     switch (e.code) {
       case 'email-already-in-use':
-        return 'Email này đã được sử dụng cho tài khoản khác';
+        return tr('Email này đã được sử dụng cho tài khoản khác');
       case 'invalid-email':
-        return 'Địa chỉ email không hợp lệ';
+        return tr('Địa chỉ email không hợp lệ');
       case 'weak-password':
-        return 'Mật khẩu quá yếu, vui lòng đặt mật khẩu mạnh hơn';
+        return tr('Mật khẩu quá yếu, vui lòng đặt mật khẩu mạnh hơn');
       case 'operation-not-allowed':
-        return 'Đăng ký bằng email chưa được kích hoạt';
+        return tr('Đăng ký bằng email chưa được kích hoạt');
       case 'network-request-failed':
-        return 'Không có kết nối mạng, vui lòng thử lại';
+        return tr('Không có kết nối mạng, vui lòng thử lại');
       case 'too-many-requests':
-        return 'Quá nhiều yêu cầu, vui lòng thử lại sau';
+        return tr('Quá nhiều yêu cầu, vui lòng thử lại sau');
       case 'user-disabled':
-        return 'Tài khoản này đã bị vô hiệu hóa';
+        return tr('Tài khoản này đã bị vô hiệu hóa');
       default:
-        return 'Đăng ký thất bại, vui lòng thử lại sau';
+        return tr('Đăng ký thất bại, vui lòng thử lại sau');
     }
   }
 
@@ -400,7 +401,11 @@ class _RegisterScreenState extends State<RegisterScreen>
             ? _gold.withValues(alpha: 0.15)
             : _surface,
         border: Border.all(
-          color: isDone ? _success : isActive ? _gold : _border,
+          color: isDone
+              ? _success
+              : isActive
+              ? _gold
+              : _border,
           width: 1.5.w,
         ),
       ),
@@ -408,13 +413,13 @@ class _RegisterScreenState extends State<RegisterScreen>
         child: isDone
             ? Icon(Icons.check_rounded, color: _success, size: 14.sp)
             : Text(
-          '$step',
-          style: TextStyle(
-            fontSize: 12.sp,
-            fontWeight: FontWeight.w600,
-            color: isActive ? _gold : _textSecondary,
-          ),
-        ),
+                '$step',
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w600,
+                  color: isActive ? _gold : _textSecondary,
+                ),
+              ),
       ),
     );
   }
@@ -424,7 +429,7 @@ class _RegisterScreenState extends State<RegisterScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          _step == 1 ? 'Tạo tài khoản' : 'Bảo mật\ntài khoản',
+          _step == 1 ? tr('Tạo tài khoản') : tr('Bảo mật\ntài khoản'),
           style: TextStyle(
             fontSize: 34.sp,
             fontWeight: FontWeight.w700,
@@ -436,13 +441,9 @@ class _RegisterScreenState extends State<RegisterScreen>
         SizedBox(height: 10.h),
         Text(
           _step == 1
-              ? 'Điền thông tin để bắt đầu\nquản lý chi tiêu thông minh'
-              : 'Tạo mật khẩu mạnh để\nbảo vệ tài khoản của bạn',
-          style: TextStyle(
-            fontSize: 15.sp,
-            color: _textSecondary,
-            height: 1.5,
-          ),
+              ? tr('Điền thông tin để bắt đầu\nquản lý chi tiêu thông minh')
+              : tr('Tạo mật khẩu mạnh để\nbảo vệ tài khoản của bạn'),
+          style: TextStyle(fontSize: 15.sp, color: _textSecondary, height: 1.5),
         ),
       ],
     );
@@ -466,13 +467,12 @@ class _RegisterScreenState extends State<RegisterScreen>
       children: [
         _buildTextField(
           controller: _nameController,
-          label: 'Họ và tên',
+          label: tr('Họ và tên'),
           hint: 'Nguyễn Văn A',
           icon: Icons.person_outline_rounded,
         ),
         SizedBox(height: 5.h),
-        if (!checkName)
-          _buildErrorText('Vui lòng điền tên của bạn'),
+        if (!checkName) _buildErrorText(tr('Vui lòng điền tên của bạn')),
         SizedBox(height: 16.h),
         _buildTextField(
           controller: _emailController,
@@ -482,8 +482,7 @@ class _RegisterScreenState extends State<RegisterScreen>
           keyboardType: TextInputType.emailAddress,
         ),
         SizedBox(height: 5.h),
-        if (!checkEmail)
-          _buildErrorText('Email không hợp lệ'),
+        if (!checkEmail) _buildErrorText(tr('Email không hợp lệ')),
       ],
     );
   }
@@ -494,8 +493,8 @@ class _RegisterScreenState extends State<RegisterScreen>
         // ── Mật khẩu ──
         _buildTextField(
           controller: _passwordController,
-          label: 'Mật khẩu',
-          hint: 'Ít nhất 8 ký tự',
+          label: tr('Mật khẩu'),
+          hint: tr('Ít nhất 8 ký tự'),
           icon: Icons.lock_outline_rounded,
           obscure: _obscurePassword,
           suffix: IconButton(
@@ -527,8 +526,8 @@ class _RegisterScreenState extends State<RegisterScreen>
         // ── Confirm password ──
         _buildTextField(
           controller: _confirmController,
-          label: 'Xác nhận mật khẩu',
-          hint: 'Nhập lại mật khẩu',
+          label: tr('Xác nhận mật khẩu'),
+          hint: tr('Nhập lại mật khẩu'),
           icon: Icons.lock_outline_rounded,
           obscure: _obscureConfirm,
           suffix: IconButton(
@@ -563,7 +562,7 @@ class _RegisterScreenState extends State<RegisterScreen>
     final strength = _calcStrength(password);
 
     final colors = [_border, Colors.redAccent, Colors.orange, _gold, _success];
-    final labels = ['', 'Yếu', 'Trung bình', 'Tốt', 'Mạnh'];
+    final labels = ['', tr('Yếu'), tr('Trung bình'), tr('Tốt'), tr('Mạnh')];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -588,7 +587,7 @@ class _RegisterScreenState extends State<RegisterScreen>
           Row(
             children: [
               Text(
-                'Độ mạnh: ',
+                tr('Độ mạnh: '),
                 style: TextStyle(fontSize: 12.sp, color: _textSecondary),
               ),
               Text(
@@ -610,13 +609,22 @@ class _RegisterScreenState extends State<RegisterScreen>
   Widget _buildPasswordChecklist() {
     final password = _passwordController.text;
     final criteria = [
-      {'label': 'Ít nhất 8 ký tự', 'met': password.length >= 8},
-      {'label': 'Có chữ hoa (A–Z)', 'met': password.contains(RegExp(r'[A-Z]'))},
-      {'label': 'Có chữ thường (a–z)', 'met': password.contains(RegExp(r'[a-z]'))},
-      {'label': 'Có chữ số (0–9)', 'met': password.contains(RegExp(r'[0-9]'))},
+      {'label': tr('Ít nhất 8 ký tự'), 'met': password.length >= 8},
       {
-        'label': 'Có ký tự đặc biệt (!@#\$...)',
-        'met': password.contains(RegExp(r'[!@#\$%^&*(),.?":{}|<>]'))
+        'label': tr('Có chữ hoa (A–Z)'),
+        'met': password.contains(RegExp(r'[A-Z]')),
+      },
+      {
+        'label': tr('Có chữ thường (a–z)'),
+        'met': password.contains(RegExp(r'[a-z]')),
+      },
+      {
+        'label': tr('Có chữ số (0–9)'),
+        'met': password.contains(RegExp(r'[0-9]')),
+      },
+      {
+        'label': tr('Có ký tự đặc biệt (!@#\$...)'),
+        'met': password.contains(RegExp(r'[!@#\$%^&*(),.?":{}|<>]')),
       },
     ];
 
@@ -640,9 +648,13 @@ class _RegisterScreenState extends State<RegisterScreen>
                   height: 18.w,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: met ? _success.withValues(alpha: 0.15) : Colors.transparent,
+                    color: met
+                        ? _success.withValues(alpha: 0.15)
+                        : Colors.transparent,
                     border: Border.all(
-                      color: met ? _success : _textSecondary.withValues(alpha: 0.4),
+                      color: met
+                          ? _success
+                          : _textSecondary.withValues(alpha: 0.4),
                       width: 1.5.w,
                     ),
                   ),
@@ -671,8 +683,7 @@ class _RegisterScreenState extends State<RegisterScreen>
   Widget _buildErrorText(String message) {
     return Row(
       children: [
-        Icon(Icons.info_outline_rounded,
-            color: Colors.redAccent, size: 13.sp),
+        Icon(Icons.info_outline_rounded, color: Colors.redAccent, size: 13.sp),
         SizedBox(width: 4.w),
         Text(
           message,
@@ -735,7 +746,10 @@ class _RegisterScreenState extends State<RegisterScreen>
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14.r),
-              borderSide: BorderSide(color: _gold.withValues(alpha: 0.6), width: 1.5.w),
+              borderSide: BorderSide(
+                color: _gold.withValues(alpha: 0.6),
+                width: 1.5.w,
+              ),
             ),
           ),
         ),
@@ -762,8 +776,11 @@ class _RegisterScreenState extends State<RegisterScreen>
               ),
             ),
             child: _agreeTerms
-                ? Icon(Icons.check_rounded,
-                color: const Color(0xFF1A1200), size: 14.sp)
+                ? Icon(
+                    Icons.check_rounded,
+                    color: const Color(0xFF1A1200),
+                    size: 14.sp,
+                  )
                 : null,
           ),
           SizedBox(width: 12.w),
@@ -776,17 +793,15 @@ class _RegisterScreenState extends State<RegisterScreen>
                   height: 1.4,
                 ),
                 children: [
-                  const TextSpan(text: 'Tôi đồng ý với '),
+                  TextSpan(text: tr('Tôi đồng ý với ')),
                   TextSpan(
-                    text: 'Điều khoản dịch vụ',
-                    style: TextStyle(
-                        color: _gold, fontWeight: FontWeight.w500),
+                    text: tr('Điều khoản dịch vụ'),
+                    style: TextStyle(color: _gold, fontWeight: FontWeight.w500),
                   ),
-                  const TextSpan(text: ' và '),
+                  TextSpan(text: tr(' và ')),
                   TextSpan(
-                    text: 'Chính sách bảo mật',
-                    style: TextStyle(
-                        color: _gold, fontWeight: FontWeight.w500),
+                    text: tr('Chính sách bảo mật'),
+                    style: TextStyle(color: _gold, fontWeight: FontWeight.w500),
                   ),
                 ],
               ),
@@ -816,30 +831,30 @@ class _RegisterScreenState extends State<RegisterScreen>
         ),
         child: _isLoading
             ? SizedBox(
-          width: 22.w,
-          height: 22.w,
-          child: const CircularProgressIndicator(
-            strokeWidth: 2.5,
-            color: Color(0xFF1A1200),
-          ),
-        )
+                width: 22.w,
+                height: 22.w,
+                child: const CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: Color(0xFF1A1200),
+                ),
+              )
             : Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              _step == 1 ? 'Tiếp theo' : 'Tạo tài khoản',
-              style: TextStyle(
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.3,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    _step == 1 ? tr('Tiếp theo') : tr('Tạo tài khoản'),
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.3,
+                    ),
+                  ),
+                  if (_step == 1) ...[
+                    SizedBox(width: 8.w),
+                    Icon(Icons.arrow_forward_rounded, size: 18.sp),
+                  ],
+                ],
               ),
-            ),
-            if (_step == 1) ...[
-              SizedBox(width: 8.w),
-              Icon(Icons.arrow_forward_rounded, size: 18.sp),
-            ],
-          ],
-        ),
       ),
     );
   }
@@ -849,13 +864,13 @@ class _RegisterScreenState extends State<RegisterScreen>
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          'Đã có tài khoản? ',
+          tr('Đã có tài khoản? '),
           style: TextStyle(color: _textSecondary, fontSize: 14.sp),
         ),
         GestureDetector(
           onTap: () => Navigator.pop(context),
           child: Text(
-            'Đăng nhập',
+            tr('Đăng nhập'),
             style: TextStyle(
               color: _gold,
               fontSize: 14.sp,

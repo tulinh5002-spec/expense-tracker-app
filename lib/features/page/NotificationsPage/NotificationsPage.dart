@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -82,11 +83,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
   Future<void> _load() async {
     if (mounted) setState(() => _loading = true);
     try {
-      final reminders = await RecurringReminderStorage().getReminders(
-        widget.userId,
-      );
       final db = FirebaseFirestore.instance;
-      final results = await Future.wait([
+      final (reminders, transactions, budgets, prefs) = await (
+        RecurringReminderStorage().getReminders(widget.userId),
         db
             .collection('Transactions')
             .where('userId', isEqualTo: widget.userId)
@@ -95,10 +94,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
             .collection('Budgets')
             .where('userId', isEqualTo: widget.userId)
             .get(),
-      ]);
-      final transactions = results[0];
-      final budgets = results[1];
-      final prefs = await SharedPreferences.getInstance();
+        SharedPreferences.getInstance(),
+      ).wait;
       final readIds = prefs.getStringList(_readKey)?.toSet() ?? <String>{};
       final now = DateTime.now();
       final entries = <_NotificationEntry>[];
@@ -109,9 +106,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
             _NotificationEntry(
               id: 'paid_${item.id}_${item.paidAt!.millisecondsSinceEpoch}',
               kind: _NotificationKind.paid,
-              title: 'Đã thanh toán ${item.name} ${_paidPeriodLabel(item)}',
-              message:
-                  'Khoản định kì ${_money(item.amount)} đ đã được thanh toán trong ${_paidPeriodLabel(item)}. Nhắc nhở vẫn tiếp tục cho chu kì sau.',
+              title: trf("Đã thanh toán {0} {1}", [
+                item.name,
+                _paidPeriodLabel(item),
+              ]),
+              message: trf(
+                "Khoản định kì {0} đ đã được thanh toán trong {1}. Nhắc nhở vẫn tiếp tục cho chu kì sau.",
+                [_money(item.amount), _paidPeriodLabel(item)],
+              ),
               date: item.paidAt!,
               unread: !readIds.contains(
                 'paid_${item.id}_${item.paidAt!.millisecondsSinceEpoch}',
@@ -135,16 +137,16 @@ class _NotificationsPageState extends State<NotificationsPage> {
               id: notificationId,
               kind: _NotificationKind.reminder,
               title: daysUntilDue < 0
-                  ? 'Quá hạn: ' + item.name
+                  ? tr('Quá hạn: ') + item.name
                   : daysUntilDue == 0
-                  ? 'Đến hạn: ' + item.name
-                  : 'Sắp đến hạn ${item.name}',
+                  ? tr('Đến hạn: ') + item.name
+                  : trf("Sắp đến hạn {0}", [item.name]),
               message:
                   '${daysUntilDue < 0
-                      ? 'Quá hạn ' + (-daysUntilDue).toString() + ' ngày'
+                      ? tr('Quá hạn ') + (-daysUntilDue).toString() + tr(' ngày')
                       : daysUntilDue == 0
-                      ? 'Đến hạn hôm nay'
-                      : 'Còn $daysUntilDue ngày'} · ${_money(item.amount)} đ',
+                      ? tr('Đến hạn hôm nay')
+                      : trf("Còn {0} ngày", [daysUntilDue])} · ${_money(item.amount)} đ',
               date: notificationDate,
               unread: !readIds.contains(notificationId),
               reminder: item,
@@ -172,8 +174,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
         final category = _category(tx.categoryId);
         final isExpense = tx.type == TransactionType.expense;
         final prefix = isExpense
-            ? 'Đã ghi nhận giao dịch mới'
-            : 'Giao dịch thu nhập mới';
+            ? tr('Đã ghi nhận giao dịch mới')
+            : tr('Giao dịch thu nhập mới');
         final id = 'transaction_${tx.id}';
         entries.add(
           _NotificationEntry(
@@ -181,7 +183,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
             kind: _NotificationKind.transaction,
             title: prefix,
             message:
-                '${category?.name ?? 'Giao dịch'}${tx.note == null || tx.note!.isEmpty ? '' : ' · ${tx.note}'} · ${isExpense ? '-' : '+'}${_money(tx.amount)} đ',
+                '${category?.displayName ?? tr('Giao dịch')}${tx.note == null || tx.note!.isEmpty ? '' : ' · ${tx.note}'} · ${isExpense ? '-' : '+'}${_money(tx.amount)} đ',
             date: tx.createdAt,
             unread: !readIds.contains(id),
           ),
@@ -213,9 +215,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
           _NotificationEntry(
             id: id,
             kind: _NotificationKind.budget,
-            title: '${category?.name ?? 'Danh mục'} chiếm $percent% ngân sách',
-            message:
-                'Đã chi ${_money(spent)} đ trên hạn mức ${_money(budget.limitAmount)} đ. Cân nhắc điều chỉnh kế hoạch.',
+            title: trf("{0} chiếm {1}% ngân sách", [
+              category?.displayName ?? tr('Danh mục'),
+              percent,
+            ]),
+            message: trf(
+              "Đã chi {0} đ trên hạn mức {1} đ. Cân nhắc điều chỉnh kế hoạch.",
+              [_money(spent), _money(budget.limitAmount)],
+            ),
             date: now,
             unread: !readIds.contains(id),
           ),
@@ -235,7 +242,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
           _loading = false;
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Không tải được thông báo: $error')),
+          SnackBar(
+            content: Text(trf("Không tải được thông báo: {0}", [error])),
+          ),
         );
       }
     }
@@ -261,10 +270,13 @@ class _NotificationsPageState extends State<NotificationsPage> {
         ? DateTime(paid.year, paid.month, paid.day - paid.weekday + 1)
         : paid;
     return switch (item.repeat) {
-      ReminderRepeat.monthly => 'tháng ${date.month}/${date.year}',
-      ReminderRepeat.yearly => 'năm ${date.year}',
-      ReminderRepeat.weekly =>
-        'tuần bắt đầu ${date.day}/${date.month}/${date.year}',
+      ReminderRepeat.monthly => trf("tháng {0}/{1}", [date.month, date.year]),
+      ReminderRepeat.yearly => trf("năm {0}", [date.year]),
+      ReminderRepeat.weekly => trf("tuần bắt đầu {0}/{1}/{2}", [
+        date.day,
+        date.month,
+        date.year,
+      ]),
     };
   }
 
@@ -276,7 +288,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
       return '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
     }
     if (dateOnly == todayOnly.subtract(const Duration(days: 1)))
-      return 'Hôm qua';
+      return tr('Hôm qua');
     return '${date.day}/${date.month}';
   }
 
@@ -284,9 +296,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final day = DateTime(date.year, date.month, date.day);
-    if (day == today) return 'Hôm nay';
-    if (day.isAfter(today)) return 'Sắp tới';
-    return 'Trước đó';
+    if (day == today) return tr('Hôm nay');
+    if (day.isAfter(today)) return tr('Sắp tới');
+    return tr('Trước đó');
   }
 
   List<_NotificationEntry> get _filteredEntries {
@@ -365,12 +377,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
     if (_busy.contains(item.id)) return;
     setState(() => _busy.add(item.id));
     try {
-      if (!await confirmReminderPayment(context, item)) return;
+      if (!await confirmReminderPayment(context, item) || !mounted) return;
       await _load();
     } catch (error) {
       if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Không cập nhật được thanh toán: $error')),
+          SnackBar(
+            content: Text(trf("Không cập nhật được thanh toán: {0}", [error])),
+          ),
         );
     } finally {
       if (mounted) setState(() => _busy.remove(item.id));
@@ -409,9 +423,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
   }
 
   String _source(_NotificationKind kind) => switch (kind) {
-    _NotificationKind.reminder || _NotificationKind.paid => 'Nhắc nhở định kì',
-    _NotificationKind.transaction => 'Giao dịch',
-    _NotificationKind.budget => 'Cảnh báo ngân sách',
+    _NotificationKind.reminder ||
+    _NotificationKind.paid => tr('Nhắc nhở định kì'),
+    _NotificationKind.transaction => tr('Giao dịch'),
+    _NotificationKind.budget => tr('Cảnh báo ngân sách'),
   };
 
   @override
@@ -421,7 +436,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
     for (final entry in entries) {
       grouped.putIfAbsent(_groupName(entry.date), () => []).add(entry);
     }
-    final groupOrder = ['Hôm nay', 'Sắp tới', 'Trước đó'];
+    final groupOrder = [tr('Hôm nay'), tr('Sắp tới'), tr('Trước đó')];
     return Scaffold(
       backgroundColor: SettingsColors.bg,
       appBar: AppBar(
@@ -433,14 +448,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Thông báo',
+          tr('Thông báo'),
           style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w800),
         ),
         actions: [
           TextButton(
             onPressed: _entries.isEmpty ? null : _markAllRead,
             child: Text(
-              'Đọc tất cả',
+              tr('Đọc tất cả'),
               style: TextStyle(
                 color: _entries.isEmpty
                     ? SettingsColors.textSecondary
@@ -478,7 +493,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                               ),
                               SizedBox(height: 12.h),
                               Text(
-                                'Chưa có thông báo',
+                                tr('Chưa có thông báo'),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: SettingsColors.textSecondary,
@@ -527,7 +542,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
       separatorBuilder: (_, __) => SizedBox(width: 7.w),
       itemBuilder: (context, index) => ChoiceChip(
         label: Text(
-          _filters[index],
+          tr(_filters[index]),
           style: TextStyle(fontSize: 10.sp, fontWeight: FontWeight.w700),
         ),
         selected: _selectedFilter == index,
@@ -645,7 +660,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                       minimumSize: Size(0, 32.h),
                     ),
                     child: Text(
-                      'Chỉnh sửa',
+                      tr('Chỉnh sửa'),
                       style: TextStyle(
                         fontSize: 10.sp,
                         fontWeight: FontWeight.w700,
@@ -666,8 +681,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
                     ),
                     child: Text(
                       _busy.contains(reminder.id)
-                          ? 'Đang lưu…'
-                          : 'Đánh dấu đã trả',
+                          ? tr('Đang lưu…')
+                          : tr('Đánh dấu đã trả'),
                       style: TextStyle(
                         fontSize: 10.sp,
                         fontWeight: FontWeight.w800,

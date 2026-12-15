@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/ai_colors.dart';
@@ -26,7 +27,9 @@ class InputBar extends StatelessWidget {
         color: AIColors.bg,
         border: Border(
           top: BorderSide(
-            color: isFocused ? AIColors.gold.withValues(alpha: 0.2) : AIColors.border,
+            color: isFocused
+                ? AIColors.gold.withValues(alpha: 0.2)
+                : AIColors.border,
             width: 1.h,
           ),
         ),
@@ -51,7 +54,9 @@ class InputBar extends StatelessWidget {
         color: AIColors.surface,
         borderRadius: BorderRadius.circular(22.r),
         border: Border.all(
-          color: isFocused ? AIColors.gold.withValues(alpha: 0.45) : AIColors.border,
+          color: isFocused
+              ? AIColors.gold.withValues(alpha: 0.45)
+              : AIColors.border,
           width: isFocused ? 1.5.w : 1.w,
         ),
       ),
@@ -65,9 +70,13 @@ class InputBar extends StatelessWidget {
               focusNode: focusNode,
               maxLines: 5,
               minLines: 1,
-              style: TextStyle(fontSize: 14.sp, color: AIColors.textPrimary, height: 1.4),
+              style: TextStyle(
+                fontSize: 14.sp,
+                color: AIColors.textPrimary,
+                height: 1.4,
+              ),
               decoration: InputDecoration(
-                hintText: 'Hỏi về tài chính của bạn...',
+                hintText: tr('Hỏi về tài chính của bạn...'),
                 hintStyle: TextStyle(
                   fontSize: 14.sp,
                   color: AIColors.textSecondary.withValues(alpha: 0.45),
@@ -97,7 +106,8 @@ class InputBar extends StatelessWidget {
           onTap: hasText && !isTyping ? () => onSend(controller.text) : null,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            width: 46.w, height: 46.w,
+            width: 46.w,
+            height: 46.w,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: hasText && !isTyping ? AIColors.gold : AIColors.surface,
@@ -108,16 +118,19 @@ class InputBar extends StatelessWidget {
             ),
             child: isTyping
                 ? Padding(
-              padding: EdgeInsets.all(13.w),
-              child: CircularProgressIndicator(
-                strokeWidth: 2, color: AIColors.textSecondary,
-              ),
-            )
+                    padding: EdgeInsets.all(13.w),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AIColors.textSecondary,
+                    ),
+                  )
                 : Icon(
-              Icons.arrow_upward_rounded,
-              color: hasText ? const Color(0xFF1A1200) : AIColors.textSecondary,
-              size: 20.sp,
-            ),
+                    Icons.arrow_upward_rounded,
+                    color: hasText
+                        ? const Color(0xFF1A1200)
+                        : AIColors.textSecondary,
+                    size: 20.sp,
+                  ),
           ),
         );
       },

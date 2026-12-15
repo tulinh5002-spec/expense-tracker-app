@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
@@ -41,7 +42,12 @@ class _DataExportScreenState extends State<DataExportScreen> {
         'Transactions',
         'Wallets',
         'Categories',
-        if (backup) ...['Budgets','Plans','PlanEntries','RecurringReminders'],
+        if (backup) ...[
+          'Budgets',
+          'Plans',
+          'PlanEntries',
+          'RecurringReminders',
+        ],
       ];
       final data = <String, List<Map<String, dynamic>>>{};
       await Future.wait(
@@ -69,12 +75,19 @@ class _DataExportScreenState extends State<DataExportScreen> {
         );
       } else {
         final names = {
-          for (final c in SampleData.categories) c.id: c.name,
+          for (final c in SampleData.categories) c.id: c.displayName,
           for (final c in data['Categories']!) c['id']: c['name'],
         };
         final wallets = {for (final w in data['Wallets']!) w['id']: w['name']};
         final rows = <List<dynamic>>[
-          ['Ngày', 'Loại', 'Danh mục', 'Số tiền (VND)', 'Ví', 'Ghi chú'],
+          [
+            tr('Ngày'),
+            tr('Loại'),
+            tr('Danh mục'),
+            tr('Số tiền (VND)'),
+            tr('Ví'),
+            tr('Ghi chú'),
+          ],
         ];
         for (final t in data['Transactions']!) {
           final date = DateTime.tryParse(exportDate(t['date']))?.toLocal();
@@ -87,8 +100,8 @@ class _DataExportScreenState extends State<DataExportScreen> {
           rows.add([
             date?.toIso8601String() ?? exportDate(t['date']),
             switch (t['type']) {
-              'expense' => 'Chi tiêu',
-              'income' => 'Thu nhập',
+              'expense' => tr('Chi tiêu'),
+              'income' => tr('Thu nhập'),
               _ => t['type'],
             },
             names[t['categoryId']] ?? t['categoryId'],
@@ -98,7 +111,7 @@ class _DataExportScreenState extends State<DataExportScreen> {
           ]);
         }
         if (rows.length == 1) {
-          message('Không có giao dịch trong khoảng đã chọn.');
+          message(tr('Không có giao dịch trong khoảng đã chọn.'));
           return;
         }
         output = rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
@@ -106,13 +119,13 @@ class _DataExportScreenState extends State<DataExportScreen> {
       if (!mounted) return;
       if (kIsWeb) {
         await exportCsvForWeb(output, backup: backup);
-        message('Đã yêu cầu trình duyệt tải tệp.');
+        message(tr('Đã yêu cầu trình duyệt tải tệp.'));
       } else {
         await Clipboard.setData(ClipboardData(text: output));
-        message('Đã sao chép vào bộ nhớ tạm.');
+        message(tr('Đã sao chép vào bộ nhớ tạm.'));
       }
     } catch (_) {
-      message('Xuất thất bại. Kiểm tra kết nối và đăng nhập lại.');
+      message(tr('Xuất thất bại. Kiểm tra kết nối và đăng nhập lại.'));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -125,7 +138,7 @@ class _DataExportScreenState extends State<DataExportScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final title = backup ? 'Sao lưu JSON' : 'Xuất giao dịch CSV';
+    final title = backup ? tr('Sao lưu JSON') : tr('Xuất giao dịch CSV');
     return Scaffold(
       backgroundColor: SettingsColors.bg,
       appBar: AppBar(
@@ -149,8 +162,12 @@ class _DataExportScreenState extends State<DataExportScreen> {
               const SizedBox(height: 20),
               Text(
                 backup
-                    ? 'Gồm ví, danh mục tự tạo, ngân sách, giao dịch, kế hoạch và lịch sử kế hoạch. Không gồm số thẻ, thông tin đăng nhập hay cấu hình thiết bị.'
-                    : 'Gồm ngày, loại, tên danh mục, số tiền, tên ví và ghi chú. Mở tệp CSV bằng Excel hoặc Google Sheets.',
+                    ? tr(
+                        'Gồm ví, danh mục tự tạo, ngân sách, giao dịch, kế hoạch và lịch sử kế hoạch. Không gồm số thẻ, thông tin đăng nhập hay cấu hình thiết bị.',
+                      )
+                    : tr(
+                        'Gồm ngày, loại, tên danh mục, số tiền, tên ví và ghi chú. Mở tệp CSV bằng Excel hoặc Google Sheets.',
+                      ),
                 style: const TextStyle(color: Colors.white, height: 1.6),
               ),
               if (!backup) ...[
@@ -170,7 +187,7 @@ class _DataExportScreenState extends State<DataExportScreen> {
                         },
                   child: Text(
                     range == null
-                        ? 'Tất cả ngày · Chọn khoảng thời gian'
+                        ? tr('Tất cả ngày · Chọn khoảng thời gian')
                         : '${range!.start.toString().split(" ").first} – ${range!.end.toString().split(" ").first}',
                     style: const TextStyle(color: SettingsColors.gold),
                   ),
@@ -178,8 +195,8 @@ class _DataExportScreenState extends State<DataExportScreen> {
                 if (range != null)
                   TextButton(
                     onPressed: busy ? null : () => setState(() => range = null),
-                    child: const Text(
-                      'Bỏ lọc',
+                    child: Text(
+                      tr('Bỏ lọc'),
                       style: TextStyle(color: Colors.white),
                     ),
                   ),
@@ -187,8 +204,12 @@ class _DataExportScreenState extends State<DataExportScreen> {
               const SizedBox(height: 24),
               Text(
                 kIsWeb
-                    ? 'Tệp chứa thông tin tài chính chưa mã hóa. Hãy lưu ở nơi riêng tư.'
-                    : 'Thao tác này đưa dữ liệu tài chính vào bộ nhớ tạm của thiết bị.',
+                    ? tr(
+                        'Tệp chứa thông tin tài chính chưa mã hóa. Hãy lưu ở nơi riêng tư.',
+                      )
+                    : tr(
+                        'Thao tác này đưa dữ liệu tài chính vào bộ nhớ tạm của thiết bị.',
+                      ),
                 style: const TextStyle(color: Colors.white70),
               ),
               const SizedBox(height: 12),
@@ -200,10 +221,10 @@ class _DataExportScreenState extends State<DataExportScreen> {
                 ),
                 child: Text(
                   busy
-                      ? 'Đang chuẩn bị…'
+                      ? tr('Đang chuẩn bị…')
                       : kIsWeb
-                      ? 'Tải tệp về máy'
-                      : 'Sao chép dữ liệu',
+                      ? tr('Tải tệp về máy')
+                      : tr('Sao chép dữ liệu'),
                 ),
               ),
             ],

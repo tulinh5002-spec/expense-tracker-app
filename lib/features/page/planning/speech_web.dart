@@ -7,3 +7,6 @@ external void stop();
 @JS('doctorVoice.listen')
 external JSPromise<JSString> _listen();
 Future<String> listen() async => (await _listen().toDart).toDart;
+
+@JS('doctorVoice.cancel')
+external void cancel();

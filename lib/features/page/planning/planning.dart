@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -65,7 +66,7 @@ class _PlanningLinksState extends State<PlanningLinks>
     if (kind == null && state is! TransactionLoaded) {
       tx.add(RefreshTransactions(widget.uid));
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Đang tải giao dịch. Vui lòng thử lại.')),
+        SnackBar(content: Text(tr('Đang tải giao dịch. Vui lòng thử lại.'))),
       );
       return;
     }
@@ -100,7 +101,9 @@ class _PlanningLinksState extends State<PlanningLinks>
           child: kind == null
               ? CalendarPage(
                   transactions: (state as TransactionLoaded).transactions,
-                  names: {for (final c in widget.categories) c.id: c.name},
+                  names: {
+                    for (final c in widget.categories) c.id: c.displayName,
+                  },
                 )
               : PlanPage(
                   kind: kind,
@@ -128,14 +131,14 @@ class _PlanningLinksState extends State<PlanningLinks>
             for (final item in <(PlanKind?, String, IconData, Color)>[
               (
                 null,
-                'Lịch thu chi',
+                tr('Lịch thu chi'),
                 Icons.calendar_month_outlined,
                 Colors.lightBlueAccent,
               ),
-              (PlanKind.goal, 'Tiết kiệm', Icons.savings_outlined, gold),
+              (PlanKind.goal, tr('Tiết kiệm'), Icons.savings_outlined, gold),
               (
                 PlanKind.loan,
-                'Vay nợ',
+                tr('Vay nợ'),
                 Icons.handshake_outlined,
                 Colors.deepPurpleAccent,
               ),
@@ -210,6 +213,7 @@ class _PlanPageState extends State<PlanPage> with _DateRefresh<PlanPage> {
 
   Future<void> run(
     Future<void> Function() action, {
+    String? success,
     bool refresh = false,
   }) async {
     if (busy || !mounted) return;
@@ -219,11 +223,11 @@ class _PlanPageState extends State<PlanPage> with _DateRefresh<PlanPage> {
       if (refresh && !widget.wallets.isClosed) {
         widget.wallets.add(RefreshWallets(widget.store.uid));
       }
-      message('Đã lưu thay đổi');
+      message(success ?? tr('Đã lưu thay đổi'));
     } on StateError catch (e) {
       message(e.message);
     } catch (_) {
-      message('Không thể lưu. Kiểm tra kết nối và thử lại.');
+      message(tr('Không thể lưu. Kiểm tra kết nối và thử lại.'));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -256,7 +260,7 @@ class _PlanPageState extends State<PlanPage> with _DateRefresh<PlanPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Hủy'),
+              child: Text(tr('Hủy')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
@@ -269,16 +273,20 @@ class _PlanPageState extends State<PlanPage> with _DateRefresh<PlanPage> {
   Future<void> settle(Plan p, {bool withdraw = false}) async {
     final options = wallets;
     if (goal && options.isEmpty) {
-      message('Hãy tạo ví trước khi chuyển tiền.');
+      message(tr('Hãy tạo ví trước khi chuyển tiền.'));
       return;
     }
     final limit = withdraw ? p.paid : p.amount - p.paid;
     final form = GlobalKey<FormState>();
-    String? wallet = options.firstOrNull?.id;
+    String? wallet = withdraw && options.length > 1
+        ? null
+        : options.firstOrNull?.id;
     int value = 0;
     final title = goal
-        ? (withdraw ? 'Rút về ví' : 'Nạp từ ví')
-        : (p.direction == 'borrow' ? 'Ghi nhận trả nợ' : 'Ghi nhận thu nợ');
+        ? (withdraw ? tr('Rút về ví') : tr('Nạp từ ví'))
+        : (p.direction == 'borrow'
+              ? tr('Ghi nhận trả nợ')
+              : tr('Ghi nhận thu nợ'));
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -294,6 +302,12 @@ class _PlanPageState extends State<PlanPage> with _DateRefresh<PlanPage> {
               if (goal)
                 DropdownButtonFormField<String>(
                   initialValue: wallet,
+                  decoration: InputDecoration(
+                    labelText: withdraw
+                        ? tr('Ví nhận tiền')
+                        : tr('Ví trích tiền'),
+                  ),
+                  validator: (id) => id == null ? tr('Hãy chọn ví') : null,
                   isExpanded: true,
                   items: [
                     for (final w in options)
@@ -306,33 +320,31 @@ class _PlanPageState extends State<PlanPage> with _DateRefresh<PlanPage> {
                 autofocus: true,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
-                  labelText: 'Số tiền (VND)',
-                  helperText: 'Tối đa ${cash(limit)}',
+                  labelText: tr('Số tiền (VND)'),
+                  helperText: trf("Tối đa {0}", [cash(limit)]),
                 ),
                 validator: (v) {
                   value = parseVnd(v ?? '') ?? 0;
                   return value < 1 || value > limit
-                      ? 'Số tiền không hợp lệ'
+                      ? tr('Số tiền không hợp lệ')
                       : null;
                 },
               ),
               if (!goal)
-                const Text(
-                  'Chỉ cập nhật sổ vay nợ, không trừ hoặc cộng vào ví.',
-                ),
+                Text(tr('Chỉ cập nhật sổ vay nợ, không trừ hoặc cộng vào ví.')),
             ],
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Hủy'),
+            child: Text(tr('Hủy')),
           ),
           FilledButton(
             onPressed: () {
               if (form.currentState!.validate()) Navigator.pop(ctx, true);
             },
-            child: const Text('Xác nhận'),
+            child: Text(tr('Xác nhận')),
           ),
         ],
       ),
@@ -342,6 +354,12 @@ class _PlanPageState extends State<PlanPage> with _DateRefresh<PlanPage> {
         () =>
             widget.store.apply(p, withdraw ? -value : value, walletId: wallet),
         refresh: goal,
+        success: withdraw
+            ? trf('Đã rút {0} về {1}', [
+                cash(value),
+                options.firstWhere((w) => w.id == wallet).name,
+              ])
+            : null,
       );
   }
 
@@ -355,18 +373,20 @@ class _PlanPageState extends State<PlanPage> with _DateRefresh<PlanPage> {
           future: future,
           builder: (_, snap) {
             if (snap.hasError)
-              return const Center(child: Text('Không tải được lịch sử.'));
+              return Center(child: Text(tr('Không tải được lịch sử.')));
             if (!snap.hasData)
               return const Center(child: CircularProgressIndicator());
             final rows = snap.requireData;
             if (rows.isEmpty)
-              return const Center(child: Text('Chưa có hoạt động.'));
+              return Center(child: Text(tr('Chưa có hoạt động.')));
             return ListView.builder(
               itemCount: rows.length,
               itemBuilder: (_, i) {
                 final row = rows[i];
                 final value = row['value'] as int;
-                final action = goal ? (value < 0 ? 'Rút' : 'Nạp') : p.status;
+                final action = goal
+                    ? (value < 0 ? tr('Rút') : tr('Nạp'))
+                    : p.status;
                 return ListTile(
                   title: Text('$action · ${cash(value.abs())}'),
                   subtitle: Text(
@@ -391,10 +411,10 @@ class _PlanPageState extends State<PlanPage> with _DateRefresh<PlanPage> {
     final remaining = p.amount - p.paid;
     final overdue = p.dueNow(now);
     final label = p.complete
-        ? 'Hoàn thành'
+        ? tr('Hoàn thành')
         : overdue
-        ? (p.due.isBefore(day(now)) ? 'Quá hạn' : 'Đến hạn hôm nay')
-        : 'Đến hạn';
+        ? (p.due.isBefore(day(now)) ? tr('Quá hạn') : tr('Đến hạn hôm nay'))
+        : tr('Đến hạn');
     return Card(
       margin: const EdgeInsets.only(bottom: 14),
       child: Padding(
@@ -418,18 +438,15 @@ class _PlanPageState extends State<PlanPage> with _DateRefresh<PlanPage> {
                     if (v == 'edit') await edit(p);
                     if (v == 'remove' &&
                         await confirm(
-                          'Xóa ${p.title}?',
-                          'Không hoàn tác các giao dịch đã lưu trong ví.',
-                          'Xóa',
+                          trf("Xóa {0}?", [p.title]),
+                          tr('Không hoàn tác các giao dịch đã lưu trong ví.'),
+                          tr('Xóa'),
                         ))
                       await run(() => widget.store.remove(p));
                   },
                   itemBuilder: (_) => [
-                    const PopupMenuItem(
-                      value: 'edit',
-                      child: Text('Chỉnh sửa'),
-                    ),
-                    const PopupMenuItem(value: 'remove', child: Text('Xóa')),
+                    PopupMenuItem(value: 'edit', child: Text(tr('Chỉnh sửa'))),
+                    PopupMenuItem(value: 'remove', child: Text(tr('Xóa'))),
                   ],
                 ),
               ],
@@ -441,7 +458,8 @@ class _PlanPageState extends State<PlanPage> with _DateRefresh<PlanPage> {
               ),
             ),
             const SizedBox(height: 12),
-            if (!goal) Text(p.direction == 'borrow' ? 'Đi vay' : 'Cho vay'),
+            if (!goal)
+              Text(p.direction == 'borrow' ? tr('Đi vay') : tr('Cho vay')),
             Text(
               '${p.status}  ${cash(p.paid)} / ${cash(p.amount)}',
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
@@ -454,10 +472,12 @@ class _PlanPageState extends State<PlanPage> with _DateRefresh<PlanPage> {
               color: Colors.tealAccent,
             ),
             const SizedBox(height: 10),
-            Text('Còn lại  ${cash(remaining)}'),
+            Text(trf("Còn lại  {0}", [cash(remaining)])),
             if (goal && !p.complete && !p.due.isBefore(day(now)))
               Text(
-                'Cần dành ${cash(dailySaving(remaining, p.due, now))} mỗi ngày',
+                trf("Cần dành {0} mỗi ngày", [
+                  cash(dailySaving(remaining, p.due, now)),
+                ]),
                 style: const TextStyle(color: gold),
               ),
             const SizedBox(height: 12),
@@ -470,20 +490,20 @@ class _PlanPageState extends State<PlanPage> with _DateRefresh<PlanPage> {
                     onPressed: () => settle(p),
                     child: Text(
                       goal
-                          ? 'Nạp tiền'
+                          ? tr('Nạp tiền')
                           : p.direction == 'borrow'
-                          ? 'Trả nợ'
-                          : 'Thu nợ',
+                          ? tr('Trả nợ')
+                          : tr('Thu nợ'),
                     ),
                   ),
                 if (goal && p.paid > 0)
                   OutlinedButton(
                     onPressed: () => settle(p, withdraw: true),
-                    child: const Text('Rút tiền'),
+                    child: Text(tr('Rút tiền')),
                   ),
                 TextButton(
                   onPressed: () => history(p),
-                  child: const Text('Lịch sử'),
+                  child: Text(tr('Lịch sử')),
                 ),
               ],
             ),
@@ -495,11 +515,11 @@ class _PlanPageState extends State<PlanPage> with _DateRefresh<PlanPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(titles[widget.kind]!)),
+    appBar: AppBar(title: Text(tr(titles[widget.kind]!))),
     floatingActionButton: FloatingActionButton.extended(
       onPressed: busy ? null : () => edit(),
       icon: const Icon(Icons.add),
-      label: const Text('Tạo mới'),
+      label: Text(tr('Tạo mới')),
     ),
     body: Center(
       child: ConstrainedBox(
@@ -514,7 +534,7 @@ class _PlanPageState extends State<PlanPage> with _DateRefresh<PlanPage> {
                   child: TextButton(
                     onPressed: () =>
                         setState(() => stream = widget.store.watch()),
-                    child: const Text('Không tải được kế hoạch · Thử lại'),
+                    child: Text(tr('Không tải được kế hoạch · Thử lại')),
                   ),
                 );
               if (!snap.hasData)
@@ -530,8 +550,32 @@ class _PlanPageState extends State<PlanPage> with _DateRefresh<PlanPage> {
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     child: Text(
                       goal
-                          ? 'Đã dành riêng  ·  ${cash(items.fold<int>(0, (sum, p) => sum + p.paid))}\nKhoản này nằm ngoài số dư các ví.'
-                          : 'Cần trả  ·  ${cash(items.where((p) => p.direction == "borrow").fold<int>(0, (s, p) => s + p.amount - p.paid))}\nCần thu  ·  ${cash(items.where((p) => p.direction == "lend").fold<int>(0, (s, p) => s + p.amount - p.paid))}',
+                          ? trf(
+                              "Đã dành riêng  ·  {0}\nKhoản này nằm ngoài số dư các ví.",
+                              [
+                                cash(
+                                  items.fold<int>(0, (sum, p) => sum + p.paid),
+                                ),
+                              ],
+                            )
+                          : trf("Cần trả  ·  {0}\nCần thu  ·  {1}", [
+                              cash(
+                                items
+                                    .where((p) => p.direction == "borrow")
+                                    .fold<int>(
+                                      0,
+                                      (s, p) => s + p.amount - p.paid,
+                                    ),
+                              ),
+                              cash(
+                                items
+                                    .where((p) => p.direction == "lend")
+                                    .fold<int>(
+                                      0,
+                                      (s, p) => s + p.amount - p.paid,
+                                    ),
+                              ),
+                            ]),
                       style: const TextStyle(
                         color: Colors.white70,
                         height: 1.6,
@@ -553,8 +597,8 @@ class _PlanPageState extends State<PlanPage> with _DateRefresh<PlanPage> {
                           const SizedBox(height: 18),
                           Text(
                             goal
-                                ? 'Bạn muốn tiết kiệm cho điều gì?'
-                                : 'Tạo khoản vay hoặc cho vay đầu tiên.',
+                                ? tr('Bạn muốn tiết kiệm cho điều gì?')
+                                : tr('Tạo khoản vay hoặc cho vay đầu tiên.'),
                             textAlign: TextAlign.center,
                           ),
                         ],

@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -40,7 +41,7 @@ class WalletSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Ví thanh toán',
+            tr('Ví thanh toán'),
             style: TextStyle(
               fontSize: 13.sp,
               fontWeight: FontWeight.w600,
@@ -65,7 +66,9 @@ class WalletSection extends StatelessWidget {
                     duration: const Duration(milliseconds: 180),
                     margin: EdgeInsets.only(right: 10.w),
                     padding: EdgeInsets.symmetric(
-                        horizontal: 14.w, vertical: 10.h),
+                      horizontal: 14.w,
+                      vertical: 10.h,
+                    ),
                     decoration: BoxDecoration(
                       color: isSelected
                           ? color.withValues(alpha: 0.12)
@@ -87,7 +90,7 @@ class WalletSection extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              w.name,
+                              w.walletLabel,
                               style: TextStyle(
                                 fontSize: 13.sp,
                                 fontWeight: FontWeight.w600,

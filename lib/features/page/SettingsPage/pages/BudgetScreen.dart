@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -130,7 +131,9 @@ class _BudgetScreenState extends State<BudgetScreen> {
                 borderRadius: BorderRadius.circular(20.r),
               ),
               title: Text(
-                budget == null ? 'THÊM NGÂN SÁCH' : 'CẬP NHẬT NGÂN SÁCH',
+                budget == null
+                    ? tr('THÊM NGÂN SÁCH')
+                    : tr('CẬP NHẬT NGÂN SÁCH'),
                 style: TextStyle(
                   color: SettingsColors.textPrimary,
                   fontWeight: FontWeight.w800,
@@ -144,7 +147,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Danh mục',
+                      tr('Danh mục'),
                       style: TextStyle(color: SettingsColors.textSecondary),
                     ),
                     SizedBox(height: 8.h),
@@ -164,7 +167,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                             (category) => DropdownMenuItem(
                               value: category.id,
                               child: Text(
-                                '${category.icon}  ${category.name}',
+                                '${category.icon}  ${category.displayName}',
                                 style: const TextStyle(
                                   color: SettingsColors.textPrimary,
                                 ),
@@ -179,7 +182,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                     ),
                     SizedBox(height: 16.h),
                     Text(
-                      'Hạn mức tháng',
+                      tr('Hạn mức tháng'),
                       style: TextStyle(color: SettingsColors.textSecondary),
                     ),
                     SizedBox(height: 8.h),
@@ -191,7 +194,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                         suffixText: '₫',
                         filled: true,
                         fillColor: SettingsColors.surface,
-                        hintText: 'Ví dụ: 2000000',
+                        hintText: tr('Ví dụ: 2000000'),
                         hintStyle: const TextStyle(
                           color: SettingsColors.textSecondary,
                         ),
@@ -207,7 +210,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext, false),
-                  child: const Text('Huỷ'),
+                  child: Text(tr('Huỷ')),
                 ),
                 ElevatedButton(
                   onPressed: () => Navigator.pop(dialogContext, true),
@@ -215,7 +218,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                     backgroundColor: SettingsColors.gold,
                     foregroundColor: const Color(0xFF1A1200),
                   ),
-                  child: const Text('Lưu'),
+                  child: Text(tr('Lưu')),
                 ),
               ],
             );
@@ -236,7 +239,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
     if (!limit.isFinite || limit <= 0 || limit != limit.truncateToDouble()) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Vui lòng nhập hạn mức hợp lệ')),
+        SnackBar(content: Text(tr('Vui lòng nhập hạn mức hợp lệ'))),
       );
       return;
     }
@@ -244,9 +247,9 @@ class _BudgetScreenState extends State<BudgetScreen> {
     if (_budgets.any((b) => b.id != budget?.id && b.categoryId == categoryId)) {
       if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Danh mục đã có ngân sách. Hãy sửa hạn mức hiện tại.',
+              tr('Danh mục đã có ngân sách. Hãy sửa hạn mức hiện tại.'),
             ),
           ),
         );
@@ -286,7 +289,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Không thể lưu ngân sách')));
+      ).showSnackBar(SnackBar(content: Text(tr('Không thể lưu ngân sách'))));
     }
   }
 
@@ -295,25 +298,25 @@ class _BudgetScreenState extends State<BudgetScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: SettingsColors.card,
-        title: const Text(
-          'Xoá ngân sách',
+        title: Text(
+          tr('Xoá ngân sách'),
           style: TextStyle(color: SettingsColors.textPrimary),
         ),
-        content: const Text(
-          'Bạn có chắc muốn xoá ngân sách này?',
+        content: Text(
+          tr('Bạn có chắc muốn xoá ngân sách này?'),
           style: TextStyle(color: SettingsColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Huỷ'),
+            child: Text(tr('Huỷ')),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: SettingsColors.red,
             ),
-            child: const Text('Xoá'),
+            child: Text(tr('Xoá')),
           ),
         ],
       ),
@@ -354,7 +357,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
         elevation: 0,
         centerTitle: true,
         title: Text(
-          'NGÂN SÁCH',
+          tr('NGÂN SÁCH'),
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16.sp),
         ),
         actions: [
@@ -372,7 +375,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
         backgroundColor: SettingsColors.gold,
         foregroundColor: const Color(0xFF1A1200),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('THÊM NGÂN SÁCH'),
+        label: Text(tr('THÊM NGÂN SÁCH')),
       ),
       body: RefreshIndicator(
         onRefresh: _loadBudgets,
@@ -393,7 +396,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                   ),
                   SizedBox(height: 16.h),
                   Text(
-                    'Chưa có ngân sách nào',
+                    tr('Chưa có ngân sách nào'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: SettingsColors.textPrimary,
@@ -403,7 +406,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                   ),
                   SizedBox(height: 8.h),
                   Text(
-                    'Thêm hạn mức cho từng danh mục chi tiêu',
+                    tr('Thêm hạn mức cho từng danh mục chi tiêu'),
                     textAlign: TextAlign.center,
                     style: TextStyle(color: SettingsColors.textSecondary),
                   ),
@@ -430,7 +433,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'THÁNG ${now.month}/${now.year}',
+                            trf("THÁNG {0}/{1}", [now.month, now.year]),
                             style: TextStyle(
                               color: SettingsColors.gold,
                               fontSize: 11.sp,
@@ -448,7 +451,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                           ),
                           SizedBox(height: 4.h),
                           Text(
-                            'Đã chi trong tháng',
+                            tr('Đã chi trong tháng'),
                             style: TextStyle(
                               color: SettingsColors.textSecondary,
                             ),
@@ -508,7 +511,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    category.name,
+                                    category.displayName,
                                     style: TextStyle(
                                       color: SettingsColors.textPrimary,
                                       fontWeight: FontWeight.w700,
@@ -517,7 +520,9 @@ class _BudgetScreenState extends State<BudgetScreen> {
                                   ),
                                   SizedBox(height: 4.h),
                                   Text(
-                                    'Hạn mức: ${_formatMoney(budget.limitAmount)} ₫',
+                                    trf("Hạn mức: {0} ₫", [
+                                      _formatMoney(budget.limitAmount),
+                                    ]),
                                     style: TextStyle(
                                       color: SettingsColors.textSecondary,
                                       fontSize: 11.sp,
@@ -535,14 +540,14 @@ class _BudgetScreenState extends State<BudgetScreen> {
                                   _deleteBudget(budget);
                                 }
                               },
-                              itemBuilder: (_) => const [
+                              itemBuilder: (_) => [
                                 PopupMenuItem(
                                   value: 'edit',
-                                  child: Text('Sửa'),
+                                  child: Text(tr('Sửa')),
                                 ),
                                 PopupMenuItem(
                                   value: 'delete',
-                                  child: Text('Xoá'),
+                                  child: Text(tr('Xoá')),
                                 ),
                               ],
                             ),
@@ -565,7 +570,9 @@ class _BudgetScreenState extends State<BudgetScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                'Đã chi ${_formatMoney(budget.spentAmount)} ₫',
+                                trf("Đã chi {0} ₫", [
+                                  _formatMoney(budget.spentAmount),
+                                ]),
                                 style: TextStyle(
                                   color: SettingsColors.textSecondary,
                                   fontSize: 11.sp,
@@ -574,8 +581,10 @@ class _BudgetScreenState extends State<BudgetScreen> {
                             ),
                             Text(
                               remaining >= 0
-                                  ? 'Còn ${_formatMoney(remaining)} ₫'
-                                  : 'Vượt ${_formatMoney(remaining.abs())} ₫',
+                                  ? trf("Còn {0} ₫", [_formatMoney(remaining)])
+                                  : trf("Vượt {0} ₫", [
+                                      _formatMoney(remaining.abs()),
+                                    ]),
                               style: TextStyle(
                                 color: remaining >= 0
                                     ? SettingsColors.green

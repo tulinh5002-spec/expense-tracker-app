@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -56,7 +57,7 @@ class _CanvasChartsPageState extends State<CanvasChartsPage>
         orElse: () => null,
       );
       return _Slice(
-        name: category?.name ?? 'Khác',
+        name: category?.displayName ?? tr('Khác'),
         amount: entry.value,
         color: _parseColor(category?.colorHex),
       );
@@ -110,20 +111,28 @@ class _CanvasChartsPageState extends State<CanvasChartsPage>
       0,
       (largest, value) => math.max(largest, value),
     );
-    const days = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+    final days = [
+      tr('T2'),
+      tr('T3'),
+      tr('T4'),
+      tr('T5'),
+      tr('T6'),
+      tr('T7'),
+      tr('CN'),
+    ];
 
     return Scaffold(
       backgroundColor: _bg,
       appBar: AppBar(
         backgroundColor: _bg,
         foregroundColor: Colors.white,
-        title: const Text('Biểu đồ thống kê'),
+        title: Text(tr('Biểu đồ thống kê')),
       ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 28.h),
         children: [
           Text(
-            'Phân bố chi tiêu tháng này',
+            tr('Phân bố chi tiêu tháng này'),
             style: TextStyle(
               color: Colors.white,
               fontSize: 17.sp,
@@ -148,7 +157,7 @@ class _CanvasChartsPageState extends State<CanvasChartsPage>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'TỔNG CHI',
+                              tr('TỔNG CHI'),
                               style: TextStyle(color: _muted, fontSize: 11.sp),
                             ),
                             SizedBox(height: 4.h),
@@ -168,7 +177,7 @@ class _CanvasChartsPageState extends State<CanvasChartsPage>
                 ),
                 if (slices.isEmpty)
                   Text(
-                    'Chưa có khoản chi trong tháng này',
+                    tr('Chưa có khoản chi trong tháng này'),
                     style: TextStyle(color: _muted, fontSize: 12.sp),
                   )
                 else
@@ -207,7 +216,7 @@ class _CanvasChartsPageState extends State<CanvasChartsPage>
           ),
           SizedBox(height: 24.h),
           Text(
-            'Chi tiêu theo ngày trong tuần',
+            tr('Chi tiêu theo ngày trong tuần'),
             style: TextStyle(
               color: Colors.white,
               fontSize: 17.sp,
@@ -269,7 +278,7 @@ class _CanvasChartsPageState extends State<CanvasChartsPage>
           ),
           SizedBox(height: 12.h),
           Text(
-            'Biểu đồ được vẽ trực tiếp bằng CustomPainter trên canvas.',
+            tr('Biểu đồ được vẽ trực tiếp bằng CustomPainter trên canvas.'),
             style: TextStyle(color: _muted, fontSize: 11.sp),
           ),
         ],

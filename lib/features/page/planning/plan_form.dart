@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'plan_store.dart';
@@ -27,7 +28,7 @@ class _PlanFormState extends State<PlanForm> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(titles[widget.kind]!)),
+      appBar: AppBar(title: Text(tr(titles[widget.kind]!))),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -39,9 +40,15 @@ class _PlanFormState extends State<PlanForm> {
                 children: [
                   if (loan) ...[
                     SegmentedButton<String>(
-                      segments: const [
-                        ButtonSegment(value: 'borrow', label: Text('Đi vay')),
-                        ButtonSegment(value: 'lend', label: Text('Cho vay')),
+                      segments: [
+                        ButtonSegment(
+                          value: 'borrow',
+                          label: Text(tr('Đi vay')),
+                        ),
+                        ButtonSegment(
+                          value: 'lend',
+                          label: Text(tr('Cho vay')),
+                        ),
                       ],
                       selected: {direction},
                       onSelectionChanged: loan && old != null
@@ -54,11 +61,13 @@ class _PlanFormState extends State<PlanForm> {
                     initialValue: title,
                     maxLength: 64,
                     decoration: InputDecoration(
-                      labelText: loan ? 'Tên người giao dịch' : 'Tên mục tiêu',
-                      hintText: loan ? 'Ví dụ: Minh' : 'Quỹ dự phòng',
+                      labelText: loan
+                          ? tr('Tên người giao dịch')
+                          : tr('Tên mục tiêu'),
+                      hintText: loan ? tr('Ví dụ: Minh') : tr('Quỹ dự phòng'),
                     ),
                     validator: (v) => v == null || v.trim().isEmpty
-                        ? 'Vui lòng nhập tên'
+                        ? tr('Vui lòng nhập tên')
                         : null,
                     onSaved: (v) => title = v!.trim(),
                   ),
@@ -67,13 +76,17 @@ class _PlanFormState extends State<PlanForm> {
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     decoration: InputDecoration(
-                      labelText: loan ? 'Số tiền gốc' : 'Số tiền mục tiêu',
+                      labelText: loan
+                          ? tr('Số tiền gốc')
+                          : tr('Số tiền mục tiêu'),
                       suffixText: '₫',
                     ),
                     validator: (v) {
                       final value = parseVnd(v ?? '');
                       return value == null || value < (old?.paid ?? 0)
-                          ? 'Nhập số tiền hợp lệ, không thấp hơn phần đã ghi nhận'
+                          ? tr(
+                              'Nhập số tiền hợp lệ, không thấp hơn phần đã ghi nhận',
+                            )
                           : null;
                     },
                     onSaved: (v) => amount = parseVnd(v!)!,
@@ -82,7 +95,7 @@ class _PlanFormState extends State<PlanForm> {
                   Card(
                     child: ListTile(
                       leading: const Icon(Icons.calendar_month_outlined),
-                      title: const Text('Ngày đến hạn'),
+                      title: Text(tr('Ngày đến hạn')),
                       subtitle: Text(dateLabel(due)),
                       trailing: const Icon(Icons.edit_calendar_outlined),
                       onTap: () async {
@@ -99,8 +112,12 @@ class _PlanFormState extends State<PlanForm> {
                   const SizedBox(height: 12),
                   Text(
                     loan
-                        ? 'Sổ theo dõi riêng. Ghi nợ hoặc trả nợ tại đây không làm thay đổi số dư ví.'
-                        : 'Tạo mục tiêu chưa trừ tiền. Khi nạp, tiền được chuyển từ ví sang mục tiêu và không tính vào chi tiêu.',
+                        ? tr(
+                            'Sổ theo dõi riêng. Ghi nợ hoặc trả nợ tại đây không làm thay đổi số dư ví.',
+                          )
+                        : tr(
+                            'Tạo mục tiêu chưa trừ tiền. Khi nạp, tiền được chuyển từ ví sang mục tiêu và không tính vào chi tiêu.',
+                          ),
                     style: const TextStyle(color: Colors.white70, height: 1.5),
                   ),
                   const SizedBox(height: 24),
@@ -116,7 +133,9 @@ class _PlanFormState extends State<PlanForm> {
                         'direction': direction,
                       });
                     },
-                    child: Text(old == null ? 'Tạo mới' : 'Lưu thay đổi'),
+                    child: Text(
+                      old == null ? tr('Tạo mới') : tr('Lưu thay đổi'),
+                    ),
                   ),
                 ],
               ),

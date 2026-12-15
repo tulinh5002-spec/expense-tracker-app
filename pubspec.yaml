@@ -6,6 +6,8 @@ version: 1.0.0+1
 environment:
   sdk: ^3.10.0
 dependencies:
+  flutter_localizations:
+    sdk: flutter
   flutter_screenutil: ^5.9.3
   flutter:
     sdk: flutter

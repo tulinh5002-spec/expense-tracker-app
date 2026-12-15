@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'package:expense_tracker/features/page/HomePage/bloc/wallet_bloc/wallet_bloc.dart';
 import 'package:expense_tracker/features/page/HomePage/bloc/wallet_bloc/wallet_state.dart';
 import 'package:flutter/material.dart';
@@ -29,20 +30,19 @@ class MessageBubble extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(bottom: 12.h), // Tăng padding một chút để thoáng
       child: Row(
-        mainAxisAlignment: isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: isUser
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          if (!isUser) ...[
-            _buildAIAvatar(showAvatar),
-            SizedBox(width: 8.w),
-          ],
+          if (!isUser) ...[_buildAIAvatar(showAvatar), SizedBox(width: 8.w)],
           Flexible(
             child: Column(
-              crossAxisAlignment: isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+              crossAxisAlignment: isUser
+                  ? CrossAxisAlignment.end
+                  : CrossAxisAlignment.start,
               children: [
-                msg.isLoading
-                    ? const TypingBubble()
-                    : _buildTextBubble(isUser),
+                msg.isLoading ? const TypingBubble() : _buildTextBubble(isUser),
 
                 // --- HIỂN THỊ ACTION CARD NẾU AI NHẬN DIỆN ĐƯỢC CHI TIÊU ---
                 if (!isUser && msg.showActionCard && !msg.isLoading)
@@ -50,10 +50,7 @@ class MessageBubble extends StatelessWidget {
               ],
             ),
           ),
-          if (isUser) ...[
-            SizedBox(width: 8.w),
-            _buildUserAvatar(showAvatar),
-          ],
+          if (isUser) ...[SizedBox(width: 8.w), _buildUserAvatar(showAvatar)],
         ],
       ),
     );
@@ -68,13 +65,16 @@ class MessageBubble extends StatelessWidget {
       decoration: BoxDecoration(
         color: AIColors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AIColors.gold.withValues(alpha: 0.3), width: 1.w),
+        border: Border.all(
+          color: AIColors.gold.withValues(alpha: 0.3),
+          width: 1.w,
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 10,
             offset: const Offset(0, 4),
-          )
+          ),
         ],
       ),
       child: Column(
@@ -85,7 +85,7 @@ class MessageBubble extends StatelessWidget {
               Text('💰', style: TextStyle(fontSize: 14.sp)),
               SizedBox(width: 6.w),
               Text(
-                'Xác nhận chi tiêu',
+                tr('Xác nhận chi tiêu'),
                 style: TextStyle(
                   color: AIColors.gold,
                   fontWeight: FontWeight.bold,
@@ -99,7 +99,7 @@ class MessageBubble extends StatelessWidget {
           // 1. NẾU CHƯA CHỌN VÍ: Hiện các nút chọn ví
           if (msg.selectedWalletId == null) ...[
             Text(
-              'Bạn đã thanh toán bằng ví nào?',
+              tr('Bạn đã thanh toán bằng ví nào?'),
               style: TextStyle(color: AIColors.textSecondary, fontSize: 11.sp),
             ),
             SizedBox(height: 10.h),
@@ -113,15 +113,23 @@ class MessageBubble extends StatelessWidget {
                       return InkWell(
                         onTap: () => onSelectWallet?.call(wallet),
                         child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 10.w,
+                            vertical: 6.h,
+                          ),
                           decoration: BoxDecoration(
                             color: AIColors.card,
                             borderRadius: BorderRadius.circular(20.r),
-                            border: Border.all(color: AIColors.gold.withValues(alpha: 0.2)),
+                            border: Border.all(
+                              color: AIColors.gold.withValues(alpha: 0.2),
+                            ),
                           ),
                           child: Text(
-                            wallet.name,
-                            style: TextStyle(color: Colors.white, fontSize: 11.sp),
+                            wallet.walletLabel,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 11.sp,
+                            ),
                           ),
                         ),
                       );
@@ -132,7 +140,6 @@ class MessageBubble extends StatelessWidget {
               },
             ),
           ]
-
           // 2. NẾU ĐÃ CHỌN VÍ: Hiện nút xác nhận lưu
           else ...[
             SizedBox(
@@ -142,17 +149,27 @@ class MessageBubble extends StatelessWidget {
                 onPressed: () => onSave?.call(msg),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.green.withValues(alpha: 0.8),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
                   elevation: 0,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.check_circle_outline, size: 16.sp, color: Colors.white),
+                    Icon(
+                      Icons.check_circle_outline,
+                      size: 16.sp,
+                      color: Colors.white,
+                    ),
                     SizedBox(width: 8.w),
                     Text(
-                      'Xác nhận Lưu',
-                      style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold, color: Colors.white),
+                      tr('Xác nhận Lưu'),
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
                     ),
                   ],
                 ),
@@ -168,14 +185,21 @@ class MessageBubble extends StatelessWidget {
   Widget _buildAIAvatar(bool show) {
     if (!show) return SizedBox(width: 28.w);
     return Container(
-      width: 28.w, height: 28.w,
+      width: 28.w,
+      height: 28.w,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: AIColors.surface,
-        border: Border.all(color: AIColors.gold.withValues(alpha: 0.35), width: 1.w),
+        border: Border.all(
+          color: AIColors.gold.withValues(alpha: 0.35),
+          width: 1.w,
+        ),
       ),
       child: Center(
-        child: Text('✦', style: TextStyle(fontSize: 12.sp, color: AIColors.gold)),
+        child: Text(
+          '✦',
+          style: TextStyle(fontSize: 12.sp, color: AIColors.gold),
+        ),
       ),
     );
   }
@@ -183,7 +207,8 @@ class MessageBubble extends StatelessWidget {
   Widget _buildUserAvatar(bool show) {
     if (!show) return SizedBox(width: 28.w);
     return Container(
-      width: 28.w, height: 28.w,
+      width: 28.w,
+      height: 28.w,
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
         gradient: LinearGradient(
@@ -193,11 +218,14 @@ class MessageBubble extends StatelessWidget {
         ),
       ),
       child: Center(
-        child: Text('Bạn',
-            style: TextStyle(
-              fontSize: 7.sp, fontWeight: FontWeight.w800,
-              color: const Color(0xFF1A1200),
-            )),
+        child: Text(
+          tr('Bạn'),
+          style: TextStyle(
+            fontSize: 7.sp,
+            fontWeight: FontWeight.w800,
+            color: const Color(0xFF1A1200),
+          ),
+        ),
       ),
     );
   }
@@ -207,15 +235,19 @@ class MessageBubble extends StatelessWidget {
       constraints: BoxConstraints(maxWidth: 265.w),
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
       decoration: BoxDecoration(
-        color: isUser ? AIColors.gold.withValues(alpha: 0.13) : AIColors.aiBubble,
+        color: isUser
+            ? AIColors.gold.withValues(alpha: 0.13)
+            : AIColors.aiBubble,
         borderRadius: BorderRadius.only(
-          topLeft:     Radius.circular(isUser ? 18.r : 4.r),
-          topRight:    Radius.circular(isUser ? 4.r : 18.r),
-          bottomLeft:  Radius.circular(18.r),
+          topLeft: Radius.circular(isUser ? 18.r : 4.r),
+          topRight: Radius.circular(isUser ? 4.r : 18.r),
+          bottomLeft: Radius.circular(18.r),
           bottomRight: Radius.circular(18.r),
         ),
         border: Border.all(
-          color: isUser ? AIColors.gold.withValues(alpha: 0.25) : AIColors.border,
+          color: isUser
+              ? AIColors.gold.withValues(alpha: 0.25)
+              : AIColors.border,
           width: 1.w,
         ),
       ),
@@ -227,7 +259,7 @@ class MessageBubble extends StatelessWidget {
 // ── Internal markdown widget (Giữ nguyên của Lân) ──────────────────
 class _MarkdownText extends StatelessWidget {
   final String text;
-  final bool   isUser;
+  final bool isUser;
 
   const _MarkdownText({required this.text, required this.isUser});
 
@@ -259,21 +291,28 @@ class _MarkdownText extends StatelessWidget {
     int last = 0;
 
     for (final m in regex.allMatches(line)) {
-      if (m.start > last) spans.add(TextSpan(text: line.substring(last, m.start)));
-      spans.add(TextSpan(
-        text:  m.group(1),
-        style: TextStyle(
-          fontWeight: FontWeight.w700,
-          color: isUser ? AIColors.goldLight : AIColors.gold,
+      if (m.start > last)
+        spans.add(TextSpan(text: line.substring(last, m.start)));
+      spans.add(
+        TextSpan(
+          text: m.group(1),
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            color: isUser ? AIColors.goldLight : AIColors.gold,
+          ),
         ),
-      ));
+      );
       last = m.end;
     }
     if (last < line.length) spans.add(TextSpan(text: line.substring(last)));
 
     return RichText(
       text: TextSpan(
-        style: TextStyle(fontSize: 14.sp, color: AIColors.textPrimary, height: 1.45),
+        style: TextStyle(
+          fontSize: 14.sp,
+          color: AIColors.textPrimary,
+          height: 1.45,
+        ),
         children: spans,
       ),
     );

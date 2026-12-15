@@ -3,7 +3,7 @@
 
 // Keep the entry script out of the previous release's one-hour browser cache.
 for (const build of _flutter.buildConfig.builds) {
-  if (build.mainJsPath) build.mainJsPath += '?v=40788-9';
+  if (build.mainJsPath) build.mainJsPath += '?v=40788-14';
 }
 _flutter.loader.load({
   serviceWorkerSettings: {

@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -23,8 +24,8 @@ Future<void> showAppRatingDialog(BuildContext context, String uid) async {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20.r),
         ),
-        title: const Text(
-          'Đánh giá DoctorĐồng',
+        title: Text(
+          tr('Đánh giá DoctorĐồng'),
           style: TextStyle(color: SettingsColors.textPrimary),
         ),
         content: SizedBox(
@@ -33,7 +34,7 @@ Future<void> showAppRatingDialog(BuildContext context, String uid) async {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Bạn cảm thấy ứng dụng thế nào?',
+                tr('Bạn cảm thấy ứng dụng thế nào?'),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: SettingsColors.textSecondary),
               ),
@@ -60,7 +61,7 @@ Future<void> showAppRatingDialog(BuildContext context, String uid) async {
                 maxLines: 3,
                 style: const TextStyle(color: SettingsColors.textPrimary),
                 decoration: InputDecoration(
-                  hintText: 'Góp ý của bạn...',
+                  hintText: tr('Góp ý của bạn...'),
                   hintStyle: const TextStyle(
                     color: SettingsColors.textSecondary,
                   ),
@@ -77,7 +78,7 @@ Future<void> showAppRatingDialog(BuildContext context, String uid) async {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Huỷ'),
+            child: Text(tr('Huỷ')),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -89,13 +90,17 @@ Future<void> showAppRatingDialog(BuildContext context, String uid) async {
               // Gửi lên Firestore để web admin xem được (lỗi mạng thì bỏ qua)
               final user = FirebaseAuth.instance.currentUser;
               if (user != null) {
-                FirebaseFirestore.instance.collection('AppRatings').doc(user.uid).set({
-                  'userId': user.uid,
-                  'email': user.email ?? '',
-                  'rating': rating,
-                  'feedback': feedbackController.text.trim(),
-                  'createdAt': DateTime.now().toIso8601String(),
-                }).catchError((_) {});
+                FirebaseFirestore.instance
+                    .collection('AppRatings')
+                    .doc(user.uid)
+                    .set({
+                      'userId': user.uid,
+                      'email': user.email ?? '',
+                      'rating': rating,
+                      'feedback': feedbackController.text.trim(),
+                      'createdAt': DateTime.now().toIso8601String(),
+                    })
+                    .catchError((_) {});
               }
               if (dialogContext.mounted) Navigator.pop(dialogContext);
             },
@@ -103,7 +108,7 @@ Future<void> showAppRatingDialog(BuildContext context, String uid) async {
               backgroundColor: SettingsColors.gold,
               foregroundColor: const Color(0xFF1A1200),
             ),
-            child: const Text('Gửi đánh giá'),
+            child: Text(tr('Gửi đánh giá')),
           ),
         ],
       ),

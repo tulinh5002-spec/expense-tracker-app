@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -56,8 +57,8 @@ class AllTransactionsScreen extends StatelessWidget {
 
   String _fmtDate(DateTime date) {
     final diff = DateTime.now().difference(date);
-    if (diff.inHours < 24) return '${diff.inHours}h trước';
-    if (diff.inDays == 1) return 'Hôm qua';
+    if (diff.inHours < 24) return trf("{0}h trước", [diff.inHours]);
+    if (diff.inDays == 1) return tr('Hôm qua');
     return '${date.day}/${date.month}/${date.year}';
   }
 
@@ -67,7 +68,7 @@ class AllTransactionsScreen extends StatelessWidget {
       backgroundColor: _bg,
       appBar: AppBar(
         title: Text(
-          'Tất cả giao dịch',
+          tr('Tất cả giao dịch'),
           style: TextStyle(
             color: _textPrimary,
             fontSize: 17.sp,
@@ -82,9 +83,7 @@ class AllTransactionsScreen extends StatelessWidget {
       body: BlocBuilder<TransactionBloc, TransactionState>(
         builder: (context, state) {
           if (state is TransactionLoading) {
-            return const Center(
-              child: CircularProgressIndicator(color: _gold),
-            );
+            return const Center(child: CircularProgressIndicator(color: _gold));
           }
 
           if (state is TransactionError) {
@@ -108,7 +107,7 @@ class AllTransactionsScreen extends StatelessWidget {
           if (all.isEmpty) {
             return Center(
               child: Text(
-                'Chưa có giao dịch nào',
+                tr('Chưa có giao dịch nào'),
                 style: TextStyle(color: _textSecondary, fontSize: 13.sp),
               ),
             );
@@ -127,7 +126,7 @@ class AllTransactionsScreen extends StatelessWidget {
               itemBuilder: (context, index) {
                 final tx = all[index];
                 final cat = _categoryById(tx.categoryId);
-                final catName = cat?.name ?? 'Khác';
+                final catName = cat?.displayName ?? tr('Khác');
                 final catColor = cat != null
                     ? _parseColor(cat.colorHex)
                     : _textSecondary;
@@ -141,7 +140,10 @@ class AllTransactionsScreen extends StatelessWidget {
                 final sign = isTransfer ? '⇄' : (isExpense ? '-' : '+');
 
                 return Container(
-                  padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 12.h,
+                  ),
                   decoration: BoxDecoration(
                     color: _card,
                     borderRadius: BorderRadius.circular(16.r),

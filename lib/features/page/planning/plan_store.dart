@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 typedef RecordData = Map<String, dynamic>;
@@ -42,21 +43,21 @@ class Plan {
   bool get complete => paid >= amount;
   bool dueNow(DateTime now) => !complete && !due.isAfter(day(now));
   String get status => kind == PlanKind.goal
-      ? 'Đã tích lũy'
+      ? tr('Đã tích lũy')
       : direction == 'borrow'
-      ? 'Đã trả'
-      : 'Đã thu';
+      ? tr('Đã trả')
+      : tr('Đã thu');
 }
 
 RecordData advance(Plan plan, int value) {
   if (plan.amount <= 0 || plan.paid < 0 || plan.paid > plan.amount)
-    throw StateError('Dữ liệu kế hoạch không hợp lệ.');
+    throw StateError(tr('Dữ liệu kế hoạch không hợp lệ.'));
   final changes = <String, dynamic>{'revision': plan.revision + 1};
   if (value == 0 ||
       plan.paid + value < 0 ||
       plan.paid + value > plan.amount ||
       (value < 0 && plan.kind != PlanKind.goal))
-    throw StateError('Số tiền vượt quá phần còn lại.');
+    throw StateError(tr('Số tiền vượt quá phần còn lại.'));
   changes['paid'] = plan.paid + value;
   return changes;
 }
@@ -91,19 +92,19 @@ class PlanStore {
       if (latest == null ||
           latest['userId'] != uid ||
           latest['revision'] != plan.revision)
-        throw StateError('Dữ liệu đã thay đổi. Hãy kiểm tra lại.');
+        throw StateError(tr('Dữ liệu đã thay đổi. Hãy kiểm tra lại.'));
       await action(tx, ref);
     });
   }
 
   Future<void> edit(Plan p, RecordData fields) => mutate(p, (tx, ref) async {
     if ((fields['amount'] ?? p.amount) < p.paid)
-      throw StateError('Số tiền nhỏ hơn phần đã ghi nhận.');
+      throw StateError(tr('Số tiền nhỏ hơn phần đã ghi nhận.'));
     tx.update(ref, {...fields, 'revision': p.revision + 1});
   });
   Future<void> remove(Plan p) => mutate(p, (tx, ref) async {
     if (p.kind == PlanKind.goal && p.paid > 0)
-      throw StateError('Rút hết tiền trước khi xóa mục tiêu.');
+      throw StateError(tr('Rút hết tiền trước khi xóa mục tiêu.'));
     tx.delete(ref);
   });
   Future<List<RecordData>> history(Plan p) async {
@@ -116,33 +117,36 @@ class PlanStore {
       ..sort((a, b) => b['time'].compareTo(a['time']));
   }
 
-  Future<void> apply(Plan p, int value, {String? walletId}) =>
-      mutate(p, (tx, ref) async {
-        final now = DateTime.now();
-        final update = advance(p, value);
-        String? walletName;
-        if (p.kind == PlanKind.goal) {
-          final wallet = db.collection('Wallets').doc(walletId!);
-          final data = (await tx.get(wallet)).data();
-          if (data == null || data['userId'] != uid)
-            throw StateError('Không tìm thấy ví.');
-          walletName = data['name'];
-          final delta = -value;
-          final balance = (data['balance'] as num) + delta;
-          if (delta < 0 && balance < 0) throw StateError('Ví không đủ số dư.');
-          tx.update(wallet, {'balance': balance});
-        }
-        tx.update(ref, update);
-        tx.set(db.collection('PlanEntries').doc(), {
-          'userId': uid,
-          'planId': p.id,
-          'title': p.title,
-          'kind': p.kind.name,
-          'direction': p.direction,
-          'wallet': walletName,
-          'value': value,
-          'due': p.data['due'],
-          'time': now.toUtc().toIso8601String(),
-        });
-      });
+  Future<void> apply(Plan p, int value, {String? walletId}) => mutate(p, (
+    tx,
+    ref,
+  ) async {
+    final now = DateTime.now();
+    final update = advance(p, value);
+    String? walletName;
+    if (p.kind == PlanKind.goal) {
+      final wallet = db.collection('Wallets').doc(walletId!);
+      final data = (await tx.get(wallet)).data();
+      if (data == null || data['userId'] != uid)
+        throw StateError(tr('Không tìm thấy ví.'));
+      walletName = data['name'];
+      final delta = -value;
+      final balance = (data['balance'] as num) + delta;
+      if (delta < 0 && balance < 0) throw StateError(tr('Ví không đủ số dư.'));
+      tx.update(wallet, {'balance': balance});
+    }
+    tx.update(ref, update);
+    tx.set(db.collection('PlanEntries').doc(), {
+      'userId': uid,
+      'planId': p.id,
+      'title': p.title,
+      'kind': p.kind.name,
+      'direction': p.direction,
+      'wallet': walletName,
+      if (p.kind == PlanKind.goal) 'walletId': walletId,
+      'value': value,
+      'due': p.data['due'],
+      'time': now.toUtc().toIso8601String(),
+    });
+  });
 }

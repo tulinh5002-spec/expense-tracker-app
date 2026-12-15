@@ -31,6 +31,20 @@ class WalletStorage {
     return wallet;
   }
 
+  Stream<List<WalletModel>> watchWallets(String uid) => FirebaseFirestore
+      .instance
+      .collection('Wallets')
+      .where('userId', isEqualTo: uid)
+      .snapshots(includeMetadataChanges: true)
+      .where(
+        (snap) => !snap.metadata.hasPendingWrites && !snap.metadata.isFromCache,
+      )
+      .map(
+        (snap) => snap.docs
+            .map((doc) => WalletModel.fromJson({...doc.data(), 'id': doc.id}))
+            .toList(),
+      );
+
   Future<List<WalletModel>> getWallets(String userId) async {
     final snapshot = await FirebaseFirestore.instance
         .collection('Wallets')

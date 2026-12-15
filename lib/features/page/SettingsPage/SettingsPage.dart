@@ -140,7 +140,7 @@ class _SettingsPageState extends State<SettingsPage>
     } catch (_) {
       if (!mounted) return;
       setState(_loadSettings);
-      _showSnack('Không thể lưu cài đặt', color: SettingsColors.red);
+      _showSnack(tr('Không thể lưu cài đặt'), color: SettingsColors.red);
     }
   }
 
@@ -152,7 +152,7 @@ class _SettingsPageState extends State<SettingsPage>
     if (previous != null &&
         _notifTransaction &&
         ids.difference(previous).isNotEmpty) {
-      _showSnack('Có giao dịch mới trong sổ thu chi.');
+      _showSnack(tr('Có giao dịch mới trong sổ thu chi.'));
     }
     _deliver();
     if (!mounted || !_notifBudget) return;
@@ -172,7 +172,9 @@ class _SettingsPageState extends State<SettingsPage>
       }
       if (exceeded.difference(_overLimit).isNotEmpty)
         _showSnack(
-          'Bạn có ${exceeded.length} ngân sách vượt hạn mức tháng này.',
+          trf("Bạn có {0} ngân sách vượt hạn mức tháng này.", [
+            exceeded.length,
+          ]),
           color: SettingsColors.red,
         );
       _overLimit
@@ -181,7 +183,7 @@ class _SettingsPageState extends State<SettingsPage>
     } catch (_) {
       if (mounted && !_deleting)
         _showSnack(
-          'Chưa kiểm tra được hạn mức ngân sách.',
+          tr('Chưa kiểm tra được hạn mức ngân sách.'),
           color: SettingsColors.red,
         );
     }
@@ -372,24 +374,24 @@ class _SettingsPageState extends State<SettingsPage>
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Xác minh trước khi xoá'),
+          title: Text(tr('Xác minh trước khi xoá')),
           content: TextField(
             autofocus: true,
             obscureText: true,
             onChanged: (v) => password = v,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelStyle: TextStyle(color: SettingsColors.textSecondary),
-              labelText: 'Mật khẩu hiện tại',
+              labelText: tr('Mật khẩu hiện tại'),
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Huỷ'),
+              child: Text(tr('Huỷ')),
             ),
             TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Xác minh và xoá'),
+              child: Text(tr('Xác minh và xoá')),
             ),
           ],
         ),
@@ -428,7 +430,7 @@ class _SettingsPageState extends State<SettingsPage>
   Future<void> _logout() async {
     final confirmed = await _showConfirmDialog(
       title: t('Đăng xuất'),
-      message: 'Bạn có chắc muốn đăng xuất khỏi tài khoản không?',
+      message: tr('Bạn có chắc muốn đăng xuất khỏi tài khoản không?'),
       confirmText: t('Đăng xuất'),
       confirmColor: SettingsColors.red,
     );
@@ -447,8 +449,9 @@ class _SettingsPageState extends State<SettingsPage>
   Future<void> _deleteAccount() async {
     final confirmed = await _showConfirmDialog(
       title: t('Xoá tài khoản'),
-      message:
-          'Hành động này không thể hoàn tác. Tất cả dữ liệu sẽ bị xoá vĩnh viễn.',
+      message: tr(
+        'Hành động này không thể hoàn tác. Tất cả dữ liệu sẽ bị xoá vĩnh viễn.',
+      ),
       confirmText: t('Xoá tài khoản'),
       confirmColor: SettingsColors.red,
     );
@@ -458,7 +461,7 @@ class _SettingsPageState extends State<SettingsPage>
     setState(() => _deleting = true);
     try {
       final user = FirebaseAuth.instance.currentUser;
-      if (user == null) throw Exception('Phiên đăng nhập đã hết hạn');
+      if (user == null) throw Exception(tr('Phiên đăng nhập đã hết hạn'));
 
       if (!await _verifyDeletion(user)) return;
       final firestore = FirebaseFirestore.instance;
@@ -469,7 +472,8 @@ class _SettingsPageState extends State<SettingsPage>
         'Budgets',
         'Categories',
         'Plans',
-        'PlanEntries','RecurringReminders',
+        'PlanEntries',
+        'RecurringReminders',
       ]) {
         final snapshot = await firestore
             .collection(collectionName)
@@ -503,13 +507,16 @@ class _SettingsPageState extends State<SettingsPage>
       if (!mounted) return;
       _showSnack(
         e.code == 'requires-recent-login'
-            ? 'Vui lòng đăng nhập lại trước khi xoá tài khoản'
-            : 'Không thể xoá tài khoản: ${e.message}',
+            ? tr('Vui lòng đăng nhập lại trước khi xoá tài khoản')
+            : trf("Không thể xoá tài khoản: {0}", [e.message]),
         color: SettingsColors.red,
       );
     } catch (e) {
       if (!mounted) return;
-      _showSnack('Không thể xoá tài khoản: $e', color: SettingsColors.red);
+      _showSnack(
+        trf("Không thể xoá tài khoản: {0}", [e]),
+        color: SettingsColors.red,
+      );
     } finally {
       if (mounted) setState(() => _deleting = false);
     }
@@ -669,7 +676,10 @@ class _SettingsPageState extends State<SettingsPage>
                             ),
                             padding: EdgeInsets.symmetric(vertical: 13.h),
                           ),
-                          child: Text('Huỷ', style: TextStyle(fontSize: 14.sp)),
+                          child: Text(
+                            tr('Huỷ'),
+                            style: TextStyle(fontSize: 14.sp),
+                          ),
                         ),
                       ),
                       SizedBox(width: 12.w),
@@ -766,7 +776,7 @@ class _SettingsPageState extends State<SettingsPage>
                       padding: const EdgeInsets.symmetric(horizontal: 18),
                       child: Row(
                         children: [
-                          for (final entry in const [
+                          for (final entry in [
                             'Tất cả',
                             'Ví & ngân sách',
                             'Thông báo',
@@ -943,12 +953,29 @@ class _SettingsPageState extends State<SettingsPage>
                           },
                         ),
                         SettingItem(
-icon: Icons.alarm_add_outlined,color:SettingsColors.gold,label:'Nhắc nhở định kỳ',subtitle:'Tiền nhà, hóa đơn và các khoản cần trả',
-onTap:()async{await _page<void>(RecurringRemindersScreen(userId:widget.user.id,categories:widget.categories));if(!mounted)return;
-context.read<WalletBloc>().add(RefreshWallets(widget.user.id));
-context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));},
-),
-SettingItem(
+                          icon: Icons.alarm_add_outlined,
+                          color: SettingsColors.gold,
+                          label: tr('Nhắc nhở định kỳ'),
+                          subtitle: tr(
+                            'Tiền nhà, hóa đơn và các khoản cần trả',
+                          ),
+                          onTap: () async {
+                            await _page<void>(
+                              RecurringRemindersScreen(
+                                userId: widget.user.id,
+                                categories: widget.categories,
+                              ),
+                            );
+                            if (!mounted) return;
+                            context.read<WalletBloc>().add(
+                              RefreshWallets(widget.user.id),
+                            );
+                            context.read<TransactionBloc>().add(
+                              RefreshTransactions(widget.user.id),
+                            );
+                          },
+                        ),
+                        SettingItem(
                           icon: Icons.notifications_active_outlined,
                           color: SettingsColors.gold,
                           label: t('Xem thông báo'),
@@ -966,7 +993,7 @@ SettingItem(
                                     in widget.categories.isEmpty
                                         ? SampleData.categories
                                         : widget.categories)
-                                  c.id: c.name,
+                                  c.id: c.displayName,
                               },
                             ),
                           ),
@@ -1114,8 +1141,10 @@ SettingItem(
                             applicationName: 'DoctorĐồng',
                             applicationVersion: '1.0.0',
                             children: [
-                              const Text(
-                                'Quản lý tài chính cá nhân · Flutter và Firebase',
+                              Text(
+                                tr(
+                                  'Quản lý tài chính cá nhân · Flutter và Firebase',
+                                ),
                               ),
                             ],
                           ),

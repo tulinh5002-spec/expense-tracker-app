@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -16,7 +17,8 @@ class AddWalletScreen extends StatefulWidget {
   State<AddWalletScreen> createState() => _AddWalletScreenState();
 }
 
-class _AddWalletScreenState extends State<AddWalletScreen> with SingleTickerProviderStateMixin {
+class _AddWalletScreenState extends State<AddWalletScreen>
+    with SingleTickerProviderStateMixin {
   final WalletStorage _walletStorage = WalletStorage();
   // ── Design tokens ──────────────────────────────────────────────
   static const _bg = Color(0xFF0A0A0F);
@@ -120,9 +122,9 @@ class _AddWalletScreenState extends State<AddWalletScreen> with SingleTickerProv
   String get _walletIcon => _isCash ? '💵' : '💳';
 
   String get _walletName {
-    if (_isCash) return 'Tiền mặt';
+    if (_isCash) return tr('Tiền mặt');
     return _bankNameCtrl.text.trim().isEmpty
-        ? 'Ngân hàng'
+        ? tr('Ngân hàng')
         : _bankNameCtrl.text.trim();
   }
 
@@ -154,16 +156,24 @@ class _AddWalletScreenState extends State<AddWalletScreen> with SingleTickerProv
 
     try {
       final user = FirebaseAuth.instance.currentUser;
-      if (user == null) throw Exception('Chưa đăng nhập');
+      if (user == null) throw Exception(tr('Chưa đăng nhập'));
 
       final name = _isCash ? 'Tiền mặt' : _bankNameCtrl.text.trim();
-      final wallet = await _walletStorage.addWallet(widget.userId, name, _walletIcon, _selectedColorHex, _balance, _isCash ? WalletType.cash : WalletType.bank, _isCash ? null : _cardNumberCtrl.text);
+      final wallet = await _walletStorage.addWallet(
+        widget.userId,
+        name,
+        _walletIcon,
+        _selectedColorHex,
+        _balance,
+        _isCash ? WalletType.cash : WalletType.bank,
+        _isCash ? null : _cardNumberCtrl.text,
+      );
 
       if (!mounted) return;
       Navigator.pop(context, wallet);
     } catch (e) {
       if (!mounted) return;
-      _showError('Không thể tạo ví: $e');
+      _showError(trf("Không thể tạo ví: {0}", [e]));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -309,7 +319,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> with SingleTickerProv
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Thêm ví mới',
+                tr('Thêm ví mới'),
                 style: TextStyle(
                   fontSize: 18.sp,
                   fontWeight: FontWeight.w700,
@@ -318,7 +328,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> with SingleTickerProv
                 ),
               ),
               Text(
-                'Chọn loại ví phù hợp',
+                tr('Chọn loại ví phù hợp'),
                 style: TextStyle(fontSize: 12.sp, color: _textSecondary),
               ),
             ],
@@ -342,14 +352,14 @@ class _AddWalletScreenState extends State<AddWalletScreen> with SingleTickerProv
           _typeTab(
             type: _WalletType.cash,
             icon: '💵',
-            label: 'Tiền mặt',
+            label: tr('Tiền mặt'),
             accentColor: _green,
           ),
           SizedBox(width: 4.w),
           _typeTab(
             type: _WalletType.bank,
             icon: '💳',
-            label: 'Thẻ ngân hàng',
+            label: tr('Thẻ ngân hàng'),
             accentColor: _gold,
           ),
         ],
@@ -499,7 +509,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> with SingleTickerProv
                         borderRadius: BorderRadius.circular(6.r),
                       ),
                       child: Text(
-                        _isCash ? 'Tiền mặt' : 'Ngân hàng',
+                        _isCash ? tr('Tiền mặt') : tr('Ngân hàng'),
                         style: TextStyle(
                           fontSize: 10.sp,
                           color: accent,
@@ -514,7 +524,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> with SingleTickerProv
 
                 // Balance
                 Text(
-                  'Số dư',
+                  tr('Số dư'),
                   style: TextStyle(fontSize: 11.sp, color: _textSecondary),
                 ),
                 SizedBox(height: 3.h),
@@ -553,7 +563,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> with SingleTickerProv
                       borderRadius: BorderRadius.circular(5.r),
                     ),
                     child: Text(
-                      'Ví mặc định',
+                      tr('Ví mặc định'),
                       style: TextStyle(
                         fontSize: 9.sp,
                         color: accent,
@@ -577,7 +587,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> with SingleTickerProv
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSection(
-          label: 'Số dư hiện có',
+          label: tr('Số dư hiện có'),
           child: TextFormField(
             controller: _balanceCtrl,
             onChanged: (_) => setState(() {}),
@@ -589,7 +599,8 @@ class _AddWalletScreenState extends State<AddWalletScreen> with SingleTickerProv
             validator: (v) {
               if (v == null || v.trim().isEmpty) return null;
               final raw = v.replaceAll('.', '').replaceAll(',', '');
-              if (double.tryParse(raw) == null) return 'Số tiền không hợp lệ';
+              if (double.tryParse(raw) == null)
+                return tr('Số tiền không hợp lệ');
               return null;
             },
             decoration: _inputDeco(
@@ -621,7 +632,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> with SingleTickerProv
       children: [
         // Tên ngân hàng
         _buildSection(
-          label: 'Tên ngân hàng',
+          label: tr('Tên ngân hàng'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -631,7 +642,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> with SingleTickerProv
                 style: TextStyle(color: _textPrimary, fontSize: 15.sp),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) {
-                    return 'Vui lòng nhập tên ngân hàng';
+                    return tr('Vui lòng nhập tên ngân hàng');
                   }
                   return null;
                 },
@@ -659,10 +670,14 @@ class _AddWalletScreenState extends State<AddWalletScreen> with SingleTickerProv
                         vertical: 6.h,
                       ),
                       decoration: BoxDecoration(
-                        color: isSelected ? _gold.withValues(alpha: 0.12) : _surface,
+                        color: isSelected
+                            ? _gold.withValues(alpha: 0.12)
+                            : _surface,
                         borderRadius: BorderRadius.circular(8.r),
                         border: Border.all(
-                          color: isSelected ? _gold.withValues(alpha: 0.4) : _border,
+                          color: isSelected
+                              ? _gold.withValues(alpha: 0.4)
+                              : _border,
                           width: 1.w,
                         ),
                       ),
@@ -695,7 +710,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> with SingleTickerProv
 
         // Số thẻ
         _buildSection(
-          label: 'Số thẻ (tuỳ chọn)',
+          label: tr('Số thẻ (tuỳ chọn)'),
           child: TextFormField(
             controller: _cardNumberCtrl,
             onChanged: (_) => setState(() {}),
@@ -720,7 +735,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> with SingleTickerProv
         SizedBox(height: 20.h),
         // so du
         _buildSection(
-          label: 'Số dư hiện có',
+          label: tr('Số dư hiện có'),
           child: TextFormField(
             controller: _balanceCtrl,
             onChanged: (_) => setState(() {}),
@@ -733,7 +748,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> with SingleTickerProv
             style: TextStyle(color: _textPrimary, fontSize: 15.sp),
             validator: (v) {
               if (v == null || v.trim().isEmpty) return null;
-              if (parseVnd(v) < 0) return 'Số tiền không hợp lệ';
+              if (parseVnd(v) < 0) return tr('Số tiền không hợp lệ');
               return null;
             },
             decoration: _inputDeco(
@@ -760,7 +775,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> with SingleTickerProv
   // ── Color picker ────────────────────────────────────────────────
   Widget _buildColorPicker() {
     return _buildSection(
-      label: 'Màu sắc',
+      label: tr('Màu sắc'),
       child: Wrap(
         spacing: 10.w,
         runSpacing: 10.h,
@@ -781,7 +796,12 @@ class _AddWalletScreenState extends State<AddWalletScreen> with SingleTickerProv
                   width: 2.5.w,
                 ),
                 boxShadow: isSelected
-                    ? [BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 8)]
+                    ? [
+                        BoxShadow(
+                          color: color.withValues(alpha: 0.5),
+                          blurRadius: 8,
+                        ),
+                      ]
                     : null,
               ),
               child: isSelected
@@ -803,7 +823,9 @@ class _AddWalletScreenState extends State<AddWalletScreen> with SingleTickerProv
         onPressed: _isLoading ? null : _saveWallet,
         style: ElevatedButton.styleFrom(
           backgroundColor: _isCash ? _green : _gold,
-          disabledBackgroundColor: (_isCash ? _green : _gold).withValues(alpha: 0.3),
+          disabledBackgroundColor: (_isCash ? _green : _gold).withValues(
+            alpha: 0.3,
+          ),
           foregroundColor: const Color(0xFF0A1A0A),
           elevation: 0,
           shape: RoundedRectangleBorder(
@@ -830,7 +852,7 @@ class _AddWalletScreenState extends State<AddWalletScreen> with SingleTickerProv
                   ),
                   SizedBox(width: 8.w),
                   Text(
-                    _isCash ? 'Tạo ví tiền mặt' : 'Thêm thẻ ngân hàng',
+                    _isCash ? tr('Tạo ví tiền mặt') : tr('Thêm thẻ ngân hàng'),
                     style: TextStyle(
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w700,
@@ -894,7 +916,10 @@ class _AddWalletScreenState extends State<AddWalletScreen> with SingleTickerProv
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(color: _error.withValues(alpha: 0.6), width: 1.5.w),
+        borderSide: BorderSide(
+          color: _error.withValues(alpha: 0.6),
+          width: 1.5.w,
+        ),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),

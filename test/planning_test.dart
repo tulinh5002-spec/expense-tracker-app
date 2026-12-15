@@ -52,6 +52,13 @@ void main() {
       );
       expect(VoiceDraft.parse('đổ xăng 100.000 đồng')!.category, '3');
       expect(VoiceDraft.parse('ăn 20k, uống 15k'), isNull);
+      expect(VoiceDraft.parse('Ăn sáng ba mươi lăm nghìn đồng')!.amount, 35000);
+      expect(
+        VoiceDraft.parse('Nhận lương mười hai triệu rưỡi')!.amount,
+        12500000,
+      );
+      expect(VoiceDraft.parse('mua áo một trăm linh năm ngàn')!.amount, 105000);
+      expect(VoiceDraft.parse('ăn hai mươi nghìn, uống 15k'), isNull);
       expect(VoiceDraft.parse('không có tiền'), isNull);
     },
   );

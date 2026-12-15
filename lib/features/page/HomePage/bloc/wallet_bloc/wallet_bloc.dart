@@ -8,61 +8,50 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
   final WalletStorage _walletStorage;
 
   WalletBloc({WalletStorage? walletStorage})
-      : _walletStorage = walletStorage ?? WalletStorage(),
-        super(WalletInitial()) {
-    on<LoadWallets>(_onLoadWallets);
-    on<RefreshWallets>(_onRefreshWallets);
+    : _walletStorage = walletStorage ?? WalletStorage(),
+      super(WalletInitial()) {
+    on<LoadWallets>((event, emit) => _watch(event.userId, emit));
+    on<RefreshWallets>((event, emit) => _watch(event.userId, emit));
     on<AddWallet>(_onAddWallet);
     on<DeleteWallet>(_onDeleteWallet);
   }
 
-  Future<void> _onLoadWallets(
-      LoadWallets event,
-      Emitter<WalletState> emit,
-      ) async {
+  bool _watching = false;
+  Future<void> _watch(String uid, Emitter<WalletState> emit) async {
+    if (_watching) return;
+    _watching = true;
     emit(WalletLoading());
     try {
-      final wallets = await _walletStorage.getWallets(event.userId);
-      emit(WalletLoaded(wallets));
+      await emit.forEach(
+        _walletStorage.watchWallets(uid),
+        onData: WalletLoaded.new,
+      );
     } catch (e) {
-      emit(WalletError('Không thể tải ví: $e'));
-    }
-  }
-
-  Future<void> _onRefreshWallets(
-      RefreshWallets event,
-      Emitter<WalletState> emit,
-      ) async {
-    try {
-      final wallets = await _walletStorage.getWallets(event.userId);
-      emit(WalletLoaded(wallets));
-    } catch (_) {
+      if (!emit.isDone) emit(WalletError('Không thể tải ví: $e'));
+    } finally {
+      _watching = false;
     }
   }
 
   // Thêm ví mới vào list hiện tại
-  Future<void> _onAddWallet(
-      AddWallet event,
-      Emitter<WalletState> emit,
-      ) async {
+  Future<void> _onAddWallet(AddWallet event, Emitter<WalletState> emit) async {
     if (state is WalletLoaded) {
       final current = (state as WalletLoaded).wallets;
+      if (current.any((w) => w.id == event.wallet.id)) return;
       emit(WalletLoaded([...current, event.wallet]));
     }
   }
 
   // Xóa ví khỏi list
   Future<void> _onDeleteWallet(
-      DeleteWallet event,
-      Emitter<WalletState> emit,
-      ) async {
+    DeleteWallet event,
+    Emitter<WalletState> emit,
+  ) async {
     if (state is WalletLoaded) {
       final success = await _walletStorage.deleteWallet(event.walletId);
       if (!success) return;
       final current = (state as WalletLoaded).wallets;
-      emit(WalletLoaded(
-        current.where((w) => w.id != event.walletId).toList(),
-      ));
+      emit(WalletLoaded(current.where((w) => w.id != event.walletId).toList()));
     }
   }
 }

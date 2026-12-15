@@ -5,6 +5,7 @@ class TransactionModel {
   final String userId;
   final String categoryId;
   final String walletId;
+  final String? toWalletId;
   final double amount;
   final TransactionType type;
   final String? note;
@@ -17,6 +18,7 @@ class TransactionModel {
     required this.userId,
     required this.categoryId,
     required this.walletId,
+    this.toWalletId,
     required this.amount,
     required this.type,
     this.note,
@@ -32,6 +34,7 @@ class TransactionModel {
       'userId': userId,
       'categoryId': categoryId,
       'walletId': walletId,
+      if (toWalletId != null) 'toWalletId': toWalletId,
       'amount': amount,
       'type': type.name, // enum -> String
       'note': note,
@@ -58,6 +61,7 @@ class TransactionModel {
       userId: json['userId'] ?? '',
       categoryId: json['categoryId'] ?? '',
       walletId: json['walletId'] ?? '',
+      toWalletId: json['toWalletId'] as String?,
       amount: (json['amount'] ?? 0).toDouble(),
 
       /// String -> enum

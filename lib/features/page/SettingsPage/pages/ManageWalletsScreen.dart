@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -98,7 +99,7 @@ class _ManageWalletsScreenState extends State<ManageWalletsScreen> {
       ),
       centerTitle: true,
       title: Text(
-        'VÍ CỦA TÔI',
+        tr('VÍ CỦA TÔI'),
         style: TextStyle(
           fontSize: 14.sp,
           fontWeight: FontWeight.w800,
@@ -118,7 +119,7 @@ class _ManageWalletsScreenState extends State<ManageWalletsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'TỔNG TÀI SẢN HIỆN CÓ',
+              tr('TỔNG TÀI SẢN HIỆN CÓ'),
               style: TextStyle(
                 fontSize: 11.sp,
                 color: _textSecondary,
@@ -174,7 +175,7 @@ class _ManageWalletsScreenState extends State<ManageWalletsScreen> {
         child: Row(
           children: [
             Text(
-              'DANH SÁCH CHI TIẾT',
+              tr('DANH SÁCH CHI TIẾT'),
               style: TextStyle(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w700,
@@ -210,10 +211,10 @@ class _ManageWalletsScreenState extends State<ManageWalletsScreen> {
         }
         final wallets = state is WalletLoaded ? state.wallets : <WalletModel>[];
         if (wallets.isEmpty) {
-          return const SliverToBoxAdapter(
+          return SliverToBoxAdapter(
             child: Center(
               child: Text(
-                'Chưa có ví nào',
+                tr('Chưa có ví nào'),
                 style: TextStyle(color: _textSecondary),
               ),
             ),
@@ -238,7 +239,7 @@ class _ManageWalletsScreenState extends State<ManageWalletsScreen> {
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Đổi tên ví'),
+        title: Text(tr('Đổi tên ví')),
         content: TextFormField(
           initialValue: name,
           autofocus: true,
@@ -248,11 +249,11 @@ class _ManageWalletsScreenState extends State<ManageWalletsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Huỷ'),
+            child: Text(tr('Huỷ')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, name.trim()),
-            child: const Text('Lưu'),
+            child: Text(tr('Lưu')),
           ),
         ],
       ),
@@ -271,8 +272,8 @@ class _ManageWalletsScreenState extends State<ManageWalletsScreen> {
           SnackBar(
             content: Text(
               result.isEmpty
-                  ? 'Tên ví không được để trống'
-                  : 'Không thể cập nhật ví',
+                  ? tr('Tên ví không được để trống')
+                  : tr('Không thể cập nhật ví'),
             ),
           ),
         );
@@ -316,7 +317,7 @@ class _ManageWalletsScreenState extends State<ManageWalletsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  wallet.name,
+                  wallet.walletLabel,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -354,7 +355,7 @@ class _ManageWalletsScreenState extends State<ManageWalletsScreen> {
             ],
           ),
           IconButton(
-            tooltip: 'Đổi tên ví',
+            tooltip: tr('Đổi tên ví'),
             icon: const Icon(Icons.edit_outlined, color: _gold),
             onPressed: () => _rename(wallet),
           ),
@@ -416,7 +417,7 @@ class _ManageWalletsScreenState extends State<ManageWalletsScreen> {
                 Icon(Icons.add_circle_outline_rounded, size: 20.sp),
                 SizedBox(width: 10.w),
                 Text(
-                  'THÊM VÍ MỚI',
+                  tr('THÊM VÍ MỚI'),
                   style: TextStyle(
                     fontSize: 14.sp,
                     fontWeight: FontWeight.w900,

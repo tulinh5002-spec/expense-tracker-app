@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -83,9 +84,9 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
       .toStringAsFixed(0)
       .replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]}.');
   String _repeat(ReminderRepeat r) => switch (r) {
-    ReminderRepeat.weekly => 'Hàng tuần',
-    ReminderRepeat.monthly => 'Hàng tháng',
-    ReminderRepeat.yearly => 'Hàng năm',
+    ReminderRepeat.weekly => tr('Hàng tuần'),
+    ReminderRepeat.monthly => tr('Hàng tháng'),
+    ReminderRepeat.yearly => tr('Hàng năm'),
   };
 
   DateTime _nextDue(RecurringReminder item) => item.dueIn(DateTime.now());
@@ -96,7 +97,7 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
         .toList();
     if (expenseCategories.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Cần có ít nhất một danh mục chi tiêu.')),
+        SnackBar(content: Text(tr('Cần có ít nhất một danh mục chi tiêu.'))),
       );
       return;
     }
@@ -132,7 +133,7 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                isNew ? 'Đã tạo nhắc nhở.' : 'Đã cập nhật nhắc nhở.',
+                isNew ? tr('Đã tạo nhắc nhở.') : tr('Đã cập nhật nhắc nhở.'),
               ),
               backgroundColor: SettingsColors.green,
             ),
@@ -141,8 +142,10 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
       } on FirebaseException catch (error) {
         if (!mounted) return;
         final message = error.code == 'permission-denied'
-            ? 'Firebase từ chối lưu nhắc nhở. Hãy triển khai firestore.rules mới rồi thử lại.'
-            : 'Không lưu được nhắc nhở (${error.code}).';
+            ? tr(
+                'Firebase từ chối lưu nhắc nhở. Hãy triển khai firestore.rules mới rồi thử lại.',
+              )
+            : trf("Không lưu được nhắc nhở ({0}).", [error.code]);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(message), backgroundColor: SettingsColors.red),
         );
@@ -150,7 +153,7 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Không lưu được nhắc nhở: $error'),
+            content: Text(trf("Không lưu được nhắc nhở: {0}", [error])),
             backgroundColor: SettingsColors.red,
           ),
         );
@@ -158,17 +161,16 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
     }
   }
 
+  final _paying = <String>{};
   Future<void> _paid(RecurringReminder item) async {
+    if (!_paying.add(item.id)) return;
+    setState(() {});
     try {
-      if (!await confirmReminderPayment(context, item)) return;
+      if (!await confirmReminderPayment(context, item) || !mounted) return;
+      setState(() => _recentlySaved = null);
       await _load();
-    } catch (_) {
-      if (mounted)
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Không thể cập nhật trạng thái thanh toán.'),
-          ),
-        );
+    } finally {
+      if (mounted) setState(() => _paying.remove(item.id));
     }
   }
 
@@ -177,22 +179,22 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: SettingsColors.card,
-        title: const Text(
-          'Xóa nhắc nhở?',
+        title: Text(
+          tr('Xóa nhắc nhở?'),
           style: TextStyle(color: SettingsColors.textPrimary),
         ),
         content: Text(
-          'Bạn muốn xóa “${item.name}”?',
+          trf("Bạn muốn xóa “{0}”?", [item.name]),
           style: const TextStyle(color: SettingsColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Hủy'),
+            child: Text(tr('Hủy')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Xóa'),
+            child: Text(tr('Xóa')),
           ),
         ],
       ),
@@ -205,7 +207,7 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
     } catch (_) {
       if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Không thể xóa hoặc hủy lịch nhắc.')),
+          SnackBar(content: Text(tr('Không thể xóa hoặc hủy lịch nhắc.'))),
         );
     }
   }
@@ -218,15 +220,17 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
         backgroundColor: SettingsColors.bg,
         foregroundColor: SettingsColors.textPrimary,
         elevation: 0,
-        title: const Text(
-          'Nhắc nhở định kì',
+        title: Text(
+          tr('Nhắc nhở định kì'),
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
         ),
         actions: [
-          if (_reminders.length > 1)
+          if (_reminders.any((v) => !v.isPaidThisPeriod))
             Center(
               child: Text(
-                '${_reminders.length} sắp tới',
+                trf("{0} sắp tới", [
+                  _reminders.where((v) => !v.isPaidThisPeriod).length,
+                ]),
                 style: TextStyle(color: SettingsColors.gold, fontSize: 11.sp),
               ),
             ),
@@ -234,7 +238,7 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
           TextButton.icon(
             onPressed: () => _edit(),
             icon: const Icon(Icons.add, size: 17),
-            label: const Text('Thêm'),
+            label: Text(tr('Thêm')),
             style: TextButton.styleFrom(foregroundColor: SettingsColors.gold),
           ),
           SizedBox(width: 8.w),
@@ -247,7 +251,7 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
               backgroundColor: SettingsColors.gold,
               foregroundColor: const Color(0xFF1A1200),
               icon: const Icon(Icons.add),
-              label: const Text('Thêm nhắc nhở'),
+              label: Text(tr('Thêm nhắc nhở')),
             ),
       body: _loading
           ? const Center(
@@ -267,7 +271,7 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
                     ),
                     SizedBox(height: 12.h),
                     Text(
-                      'Không tải được nhắc nhở',
+                      tr('Không tải được nhắc nhở'),
                       style: TextStyle(
                         color: SettingsColors.textPrimary,
                         fontSize: 15.sp,
@@ -287,7 +291,7 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
                     TextButton.icon(
                       onPressed: _load,
                       icon: const Icon(Icons.refresh),
-                      label: const Text('Thử lại'),
+                      label: Text(tr('Thử lại')),
                     ),
                   ],
                 ),
@@ -307,7 +311,7 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
                     ),
                     SizedBox(height: 14.h),
                     Text(
-                      'Chưa có nhắc nhở nào',
+                      tr('Chưa có nhắc nhở nào'),
                       style: TextStyle(
                         color: SettingsColors.textPrimary,
                         fontSize: 17.sp,
@@ -316,7 +320,9 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
                     ),
                     SizedBox(height: 7.h),
                     Text(
-                      'Tạo lịch nhắc tiền trọ, hóa đơn và các khoản định kì.',
+                      tr(
+                        'Tạo lịch nhắc tiền trọ, hóa đơn và các khoản định kì.',
+                      ),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: SettingsColors.textSecondary,
@@ -327,7 +333,7 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
                     ElevatedButton.icon(
                       onPressed: () => _edit(),
                       icon: const Icon(Icons.add),
-                      label: const Text('Tạo nhắc nhở'),
+                      label: Text(tr('Tạo nhắc nhở')),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: SettingsColors.gold,
                         foregroundColor: const Color(0xFF1A1200),
@@ -384,7 +390,7 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
               SizedBox(width: 7.w),
               Expanded(
                 child: Text(
-                  'Đã lưu nhắc nhở',
+                  tr('Đã lưu nhắc nhở'),
                   style: TextStyle(
                     color: SettingsColors.green,
                     fontSize: 12.sp,
@@ -444,14 +450,18 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
           ),
           SizedBox(height: 7.h),
           Text(
-            '${category.name} · ${_repeat(item.repeat)} · Đến hạn $date',
+            trf("{0} · {1} · Đến hạn {2}", [
+              category.displayName,
+              _repeat(item.repeat),
+              date,
+            ]),
             style: TextStyle(
               color: SettingsColors.textSecondary,
               fontSize: 10.sp,
             ),
           ),
           Text(
-            '${wallet?.name ?? 'Chưa chọn ví'} · ${item.remindDaysBefore == 0 ? 'Nhắc đúng ngày' : 'Nhắc trước ${item.remindDaysBefore} ngày'}',
+            '${wallet?.walletLabel ?? tr('Chưa chọn ví')} · ${item.remindDaysBefore == 0 ? tr('Nhắc đúng ngày') : trf("Nhắc trước {0} ngày", [item.remindDaysBefore])}',
             style: TextStyle(
               color: SettingsColors.textSecondary,
               fontSize: 10.sp,
@@ -468,9 +478,11 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
     final wallet = matchingWallets.isEmpty ? null : matchingWallets.first;
     final paid = item.isPaidThisPeriod;
     final paidLabel = switch (item.repeat) {
-      ReminderRepeat.weekly => 'Đã thanh toán tuần này',
-      ReminderRepeat.monthly => 'Đã thanh toán tháng ${DateTime.now().month}',
-      ReminderRepeat.yearly => 'Đã thanh toán năm nay',
+      ReminderRepeat.weekly => tr('Đã thanh toán tuần này'),
+      ReminderRepeat.monthly => trf("Đã thanh toán tháng {0}", [
+        DateTime.now().month,
+      ]),
+      ReminderRepeat.yearly => tr('Đã thanh toán năm nay'),
     };
 
     return Material(
@@ -521,7 +533,13 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
                         ),
                         SizedBox(height: 3.h),
                         Text(
-                          '${_repeat(item.repeat)} · Ngày ${item.dueDay}${item.repeat == ReminderRepeat.yearly ? '/${item.dueMonth}' : ''}',
+                          trf("{0} · Ngày {1}{2}", [
+                            _repeat(item.repeat),
+                            item.dueDay,
+                            item.repeat == ReminderRepeat.yearly
+                                ? '/${item.dueMonth}'
+                                : '',
+                          ]),
                           style: TextStyle(
                             color: SettingsColors.textSecondary,
                             fontSize: 10.sp,
@@ -558,7 +576,7 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
                       PopupMenuItem(
                         value: 'edit',
                         child: Text(
-                          'Sửa',
+                          tr('Sửa'),
                           style: TextStyle(
                             color: SettingsColors.textPrimary,
                             fontSize: 13.sp,
@@ -568,7 +586,7 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
                       PopupMenuItem(
                         value: 'delete',
                         child: Text(
-                          'Xóa',
+                          tr('Xóa'),
                           style: TextStyle(
                             color: SettingsColors.red,
                             fontSize: 13.sp,
@@ -590,7 +608,7 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
                   SizedBox(width: 5.w),
                   Expanded(
                     child: Text(
-                      '${wallet?.name ?? 'Chưa chọn ví'} · ${item.remindDaysBefore == 0 ? 'Nhắc đúng ngày' : 'Nhắc trước ${item.remindDaysBefore} ngày'}',
+                      '${wallet?.walletLabel ?? tr('Chưa chọn ví')} · ${item.remindDaysBefore == 0 ? tr('Nhắc đúng ngày') : trf("Nhắc trước {0} ngày", [item.remindDaysBefore])}',
                       style: TextStyle(
                         color: SettingsColors.textSecondary,
                         fontSize: 10.sp,
@@ -598,7 +616,9 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
                     ),
                   ),
                   GestureDetector(
-                    onTap: paid ? null : () => _paid(item),
+                    onTap: paid || _paying.contains(item.id)
+                        ? null
+                        : () => _paid(item),
                     child: Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: 10.w,
@@ -611,7 +631,11 @@ class _RecurringRemindersScreenState extends State<RecurringRemindersScreen> {
                         borderRadius: BorderRadius.circular(12.r),
                       ),
                       child: Text(
-                        paid ? paidLabel : 'Đánh dấu đã trả',
+                        paid
+                            ? paidLabel
+                            : _paying.contains(item.id)
+                            ? tr('Đang lưu…')
+                            : tr('Đánh dấu đã trả'),
                         style: TextStyle(
                           color: paid
                               ? SettingsColors.green
@@ -695,7 +719,9 @@ class _ReminderFormState extends State<_ReminderForm> {
       backgroundColor: SettingsColors.bg,
       foregroundColor: SettingsColors.textPrimary,
       title: Text(
-        widget.existing == null ? 'Tạo nhắc nhở định kì' : 'Sửa nhắc nhở',
+        widget.existing == null
+            ? tr('Tạo nhắc nhở định kì')
+            : tr('Sửa nhắc nhở'),
         style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w800),
       ),
     ),
@@ -705,7 +731,7 @@ class _ReminderFormState extends State<_ReminderForm> {
         padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 24.h),
         children: [
           Text(
-            'Chọn nhanh danh mục',
+            tr('Chọn nhanh danh mục'),
             style: TextStyle(
               color: SettingsColors.textSecondary,
               fontSize: 11.sp,
@@ -724,7 +750,10 @@ class _ReminderFormState extends State<_ReminderForm> {
                         selected: c.id == _category,
                         onSelected: (_) => setState(() => _category = c.id),
                         avatar: Text(c.icon, style: TextStyle(fontSize: 12.sp)),
-                        label: Text(c.name, style: TextStyle(fontSize: 10.sp)),
+                        label: Text(
+                          c.displayName,
+                          style: TextStyle(fontSize: 10.sp),
+                        ),
                         selectedColor: SettingsColors.gold,
                         backgroundColor: SettingsColors.card,
                         labelStyle: TextStyle(
@@ -744,15 +773,16 @@ class _ReminderFormState extends State<_ReminderForm> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _label('Tên khoản chi định kì'),
+                _label(tr('Tên khoản chi định kì')),
                 _input(
                   _name,
-                  hint: 'Ví dụ: Tiền trọ hàng tháng',
-                  validator: (v) =>
-                      (v ?? '').trim().isEmpty ? 'Nhập tên khoản chi' : null,
+                  hint: tr('Ví dụ: Tiền trọ hàng tháng'),
+                  validator: (v) => (v ?? '').trim().isEmpty
+                      ? tr('Nhập tên khoản chi')
+                      : null,
                 ),
                 SizedBox(height: 12.h),
-                _label('Số tiền dự kiến (đ)'),
+                _label(tr('Số tiền dự kiến (đ)')),
                 _input(
                   _amount,
                   hint: '0',
@@ -763,17 +793,17 @@ class _ReminderFormState extends State<_ReminderForm> {
                           ).hasMatch((v ?? '').trim().replaceAll('.', '')) &&
                           double.parse(v!.trim().replaceAll('.', '')) > 0
                       ? null
-                      : 'Nhập số tiền hợp lệ',
+                      : tr('Nhập số tiền hợp lệ'),
                 ),
                 SizedBox(height: 12.h),
-                _label('Ví thanh toán mặc định (không bắt buộc)'),
+                _label(tr('Ví thanh toán mặc định (không bắt buộc)')),
                 _dropdown<String>(
                   _wallet ?? '__no_wallet__',
                   [
-                    const DropdownMenuItem(
+                    DropdownMenuItem(
                       value: '__no_wallet__',
                       child: Text(
-                        'Không chọn ví',
+                        tr('Không chọn ví'),
                         style: TextStyle(color: SettingsColors.textSecondary),
                       ),
                     ),
@@ -781,7 +811,7 @@ class _ReminderFormState extends State<_ReminderForm> {
                       (w) => DropdownMenuItem(
                         value: w.id,
                         child: Text(
-                          '${w.name} (${_money(w.balance)} đ)',
+                          '${w.walletLabel} (${_money(w.balance)} đ)',
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: SettingsColors.textPrimary,
@@ -804,7 +834,7 @@ class _ReminderFormState extends State<_ReminderForm> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _label('Chu kì lặp lại'),
+                _label(tr('Chu kì lặp lại')),
                 SizedBox(height: 7.h),
                 Row(
                   children: ReminderRepeat.values
@@ -815,9 +845,9 @@ class _ReminderFormState extends State<_ReminderForm> {
                             child: ChoiceChip(
                               label: Center(
                                 child: Text(switch (r) {
-                                  ReminderRepeat.weekly => 'Hàng tuần',
-                                  ReminderRepeat.monthly => 'Hàng tháng',
-                                  ReminderRepeat.yearly => 'Hàng năm',
+                                  ReminderRepeat.weekly => tr('Hàng tuần'),
+                                  ReminderRepeat.monthly => tr('Hàng tháng'),
+                                  ReminderRepeat.yearly => tr('Hàng năm'),
                                 }, style: TextStyle(fontSize: 9.sp)),
                               ),
                               selected: _repeat == r,
@@ -847,8 +877,8 @@ class _ReminderFormState extends State<_ReminderForm> {
                     Expanded(
                       child: _choiceField(
                         _repeat == ReminderRepeat.weekly
-                            ? 'Ngày trong tuần (1=Thứ 2)'
-                            : 'Ngày đến hạn',
+                            ? tr('Ngày trong tuần (1=Thứ 2)')
+                            : tr('Ngày đến hạn'),
                         _day,
                         List.generate(
                           _repeat == ReminderRepeat.weekly ? 7 : 31,
@@ -861,7 +891,7 @@ class _ReminderFormState extends State<_ReminderForm> {
                     if (_repeat == ReminderRepeat.yearly)
                       Expanded(
                         child: _choiceField(
-                          'Tháng',
+                          tr('Tháng'),
                           _month,
                           List.generate(12, (i) => i + 1),
                           (v) => setState(() => _month = v),
@@ -870,15 +900,17 @@ class _ReminderFormState extends State<_ReminderForm> {
                   ],
                 ),
                 SizedBox(height: 10.h),
-                _label('Nhắc trước'),
+                _label(tr('Nhắc trước')),
                 _dropdown<int>(
                   _advance,
-                  const [0, 1, 3, 5, 7]
+                  [0, 1, 3, 5, 7]
                       .map(
                         (d) => DropdownMenuItem(
                           value: d,
                           child: Text(
-                            d == 0 ? 'Đúng ngày đến hạn' : 'Trước $d ngày',
+                            d == 0
+                                ? tr('Đúng ngày đến hạn')
+                                : trf("Trước {0} ngày", [d]),
                             style: TextStyle(
                               color: SettingsColors.textPrimary,
                               fontSize: 11.sp,
@@ -893,7 +925,7 @@ class _ReminderFormState extends State<_ReminderForm> {
                   contentPadding: EdgeInsets.zero,
                   activeColor: SettingsColors.gold,
                   title: Text(
-                    'Tự động ghi chi tiêu',
+                    tr('Tự động ghi chi tiêu'),
                     style: TextStyle(
                       color: SettingsColors.textPrimary,
                       fontSize: 12.sp,
@@ -902,8 +934,8 @@ class _ReminderFormState extends State<_ReminderForm> {
                   ),
                   subtitle: Text(
                     _wallet == null
-                        ? 'Chọn ví để tự thêm giao dịch khi bấm “Đã trả”'
-                        : 'Thêm giao dịch khi bấm “Đã trả”',
+                        ? tr('Chọn ví để tự thêm giao dịch khi bấm “Đã trả”')
+                        : tr('Thêm giao dịch khi bấm “Đã trả”'),
                     style: TextStyle(
                       color: SettingsColors.textSecondary,
                       fontSize: 10.sp,
@@ -931,8 +963,8 @@ class _ReminderFormState extends State<_ReminderForm> {
               ),
               child: Text(
                 widget.existing == null
-                    ? 'Lưu nhắc nhở định kì'
-                    : 'Lưu thay đổi',
+                    ? tr('Lưu nhắc nhở định kì')
+                    : tr('Lưu thay đổi'),
                 style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w800),
               ),
             ),
@@ -1074,42 +1106,78 @@ Future<bool> confirmReminderPayment(
   RecurringReminder item,
 ) async {
   if (item.isPaidThisPeriod) return false;
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (c) => AlertDialog(
-      title: Text('Đã trả ' + item.name + '?'),
-      content: Text(
-        item.amount.toStringAsFixed(0) +
-            ' đ · ' +
-            (item.autoRecordExpense
-                ? 'Ghi khoản chi và trừ số dư ví đã chọn.'
-                : 'Chỉ đánh dấu kỳ này, giữ nguyên số dư ví.'),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(c, false),
-          child: const Text('Hủy'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(c, true),
-          child: const Text('Xác nhận'),
-        ),
-      ],
-    ),
-  );
-  if (ok != true) return false;
-  await RecurringReminderStorage().pay(item);
+  final recordExpense = await paymentChoice(context, item);
+  if (recordExpense == null || !context.mounted) return false;
+  try {
+    await RecurringReminderStorage().pay(item, recordExpense: recordExpense);
+  } catch (e) {
+    if (context.mounted) {
+      final message = e is StateError
+          ? tr(e.message)
+          : e is FirebaseException && e.code == 'permission-denied'
+          ? tr('Bạn không có quyền cập nhật nhắc nhở này.')
+          : tr('Không thể lưu. Kiểm tra kết nối và thử lại.');
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    }
+    return false;
+  }
+  if (context.mounted)
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(tr('Đã đánh dấu đã trả.'))));
   try {
     await NotificationService().scheduleRecurringReminder(item, justPaid: true);
   } catch (_) {
     if (context.mounted)
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Đã ghi nhận thanh toán. Không thể đặt lại lịch trên thiết bị.',
+            tr('Đã ghi nhận thanh toán. Không thể đặt lại lịch trên thiết bị.'),
           ),
         ),
       );
   }
   return true;
+}
+
+Future<bool?> paymentChoice(BuildContext context, RecurringReminder item) {
+  bool record = item.autoRecordExpense;
+  return showDialog<bool>(
+    context: context,
+    builder: (c) => StatefulBuilder(
+      builder: (context, refresh) => AlertDialog(
+        title: Text(item.name),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(item.amount.toStringAsFixed(0) + ' ₫'),
+              if (item.autoRecordExpense)
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(tr('Ghi chi từ ví đã chọn')),
+                  value: record,
+                  onChanged: (v) => refresh(() => record = v ?? false),
+                ),
+              Text(
+                record
+                    ? tr('Ghi khoản chi và trừ số dư ví đã chọn.')
+                    : tr('Chỉ đánh dấu kỳ này, giữ nguyên số dư ví.'),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Hủy'))),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, record),
+            child: Text(tr('Xác nhận')),
+          ),
+        ],
+      ),
+    ),
+  );
 }

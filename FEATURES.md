@@ -12,7 +12,7 @@ Phạm vi là dự án Flutter chính dùng Firebase 40788. Bảng này dựa tr
 | Phân tích | Tuần, tháng, năm, biểu đồ cột có chi tiết, phân bố theo danh mục, tỷ lệ tiết kiệm, báo cáo tháng | Tỷ lệ tiết kiệm không quản lý tiền dành riêng cho từng mục tiêu. |
 | AI và hóa đơn | Chat, gợi ý tài chính, ghi khoản chi từ chat, OCR hóa đơn bằng máy ảnh hoặc chọn ảnh | Chưa có dự báo chủ động hoặc phát hiện bất thường tự động. |
 | Tiện ích | Thông báo biến động, CSV theo ngày, sao lưu JSON, trợ giúp và đánh giá cá nhân | Chưa có nhập lại bản sao, PDF hoặc XLSX gốc. |
-| Cá nhân hóa | Năm ngôn ngữ cho phần cài đặt và điều hướng, quy đổi ngoại tệ tự động ở trang chủ | Sổ giao dịch và các công cụ mới vẫn dùng VND. |
+| Cá nhân hóa | Năm ngôn ngữ cho giao diện Flutter, giữ nguyên dữ liệu người dùng, quy đổi ngoại tệ tự động ở trang chủ | Sổ giao dịch và các công cụ mới vẫn dùng VND. |
 
 ## Chức năng bổ sung
 
@@ -31,4 +31,4 @@ Chưa thấy luồng hoàn chỉnh cho ví chung phân quyền, chia hóa đơn,
 
 Mở Cài đặt → Nhắc nhở định kỳ để thêm, sửa hoặc xóa khoản cần trả theo tuần, tháng, năm. Chọn nhắc trước 0, 1, 3, 5 hoặc 7 ngày. Trang chủ hiện tối đa ba khoản chưa trả gần hạn. Chuông trên Trang chủ tổng hợp nhắc nhở, khoản đã trả, thu chi và cảnh báo từ 80% ngân sách. Cài đặt → Xem thông báo vẫn giữ nhật ký biến động ví.
 
-Khi xác nhận Đã trả, chỉ ghi chi nếu đã bật tùy chọn và chọn ví. Trạng thái thanh toán tính theo tuần bắt đầu thứ Hai, tháng hoặc năm hiện tại. Dữ liệu nằm trong RecurringReminders, trạng thái đã đọc lưu trên thiết bị. Web chỉ hiển thị trong ứng dụng. Bản Android/iOS đặt lịch trên thiết bị tạo hoặc sửa nhắc nhở vào 9 giờ Việt Nam nếu được cấp quyền.
+Khi xác nhận Đã trả, bỏ chọn ghi chi nếu đã thanh toán ngoài ứng dụng. Khi ghi chi, ứng dụng kiểm tra ví và số dư, cập nhật ví và trạng thái trong cùng giao dịch. Trạng thái thanh toán tính theo tuần bắt đầu thứ Hai, tháng hoặc năm hiện tại. Dữ liệu nằm trong RecurringReminders, trạng thái đã đọc lưu trên thiết bị. Web chỉ hiển thị trong ứng dụng. Bản Android/iOS đặt lịch trên thiết bị tạo hoặc sửa nhắc nhở vào 9 giờ Việt Nam nếu được cấp quyền.

@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -33,10 +34,10 @@ class CategorySection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _sectionLabel('Danh mục'),
+          _sectionLabel(tr('Danh mục')),
           SizedBox(height: 10.h),
           categories.isEmpty
-              ? _emptySection('Chưa có danh mục')
+              ? _emptySection(tr('Chưa có danh mục'))
               : GridView.count(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
@@ -84,7 +85,7 @@ class CategorySection extends StatelessWidget {
             ),
             SizedBox(height: 5.h),
             Text(
-              cat.name,
+              cat.displayName,
               style: TextStyle(
                 fontSize: 10.sp,
                 color: isSelected ? color : AppColors.textSecondary,
@@ -130,7 +131,7 @@ class CategorySection extends StatelessWidget {
             ),
             SizedBox(height: 5.h),
             Text(
-              'Khác',
+              tr('Khác'),
               style: TextStyle(
                 fontSize: 10.sp,
                 color: hasExtraSelected
@@ -162,7 +163,7 @@ class CategorySection extends StatelessWidget {
           Text(selectedCat!.icon, style: TextStyle(fontSize: 16.sp)),
           SizedBox(width: 8.w),
           Text(
-            selectedCat!.name,
+            selectedCat!.displayName,
             style: TextStyle(
               fontSize: 13.sp,
               color: color,
@@ -196,7 +197,7 @@ class CategorySection extends StatelessWidget {
                     ? List.from(allCats)
                     : allCats
                           .where(
-                            (c) => c.name.toLowerCase().contains(
+                            (c) => c.displayName.toLowerCase().contains(
                               query.toLowerCase(),
                             ),
                           )
@@ -230,7 +231,7 @@ class CategorySection extends StatelessWidget {
                     child: Row(
                       children: [
                         Text(
-                          'Chọn danh mục',
+                          tr('Chọn danh mục'),
                           style: TextStyle(
                             fontSize: 18.sp,
                             fontWeight: FontWeight.w700,
@@ -260,7 +261,7 @@ class CategorySection extends StatelessWidget {
                         fontSize: 14.sp,
                       ),
                       decoration: InputDecoration(
-                        hintText: 'Tìm hoặc nhập danh mục mới...',
+                        hintText: tr('Tìm hoặc nhập danh mục mới...'),
                         hintStyle: TextStyle(
                           color: AppColors.textSecondary.withValues(alpha: 0.5),
                           fontSize: 13.sp,
@@ -352,7 +353,9 @@ class CategorySection extends StatelessWidget {
                               ),
                               SizedBox(width: 10.w),
                               Text(
-                                'Tạo mới: "${searchCtrl.text.trim()}"',
+                                trf("Tạo mới: \"{0}\"", [
+                                  searchCtrl.text.trim(),
+                                ]),
                                 style: TextStyle(
                                   fontSize: 13.sp,
                                   color: AppColors.gold,
@@ -410,7 +413,7 @@ class CategorySection extends StatelessWidget {
                                 ),
                                 SizedBox(height: 5.h),
                                 Text(
-                                  cat.name,
+                                  cat.displayName,
                                   style: TextStyle(
                                     fontSize: 10.sp,
                                     color: isSelected

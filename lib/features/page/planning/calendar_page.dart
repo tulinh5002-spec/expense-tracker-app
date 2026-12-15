@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'package:flutter/material.dart';
 import '../../../data/model/TransactionModel.dart';
 import '../SettingsPage/pages/display_options.dart';
@@ -50,11 +51,11 @@ class _CalendarPageState extends State<CalendarPage> {
     final entries = groups[selected] ?? <TransactionModel>[];
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Lịch thu chi'),
+        title: Text(tr('Lịch thu chi')),
         actions: [
           TextButton(
             onPressed: () => setState(() => selected = day(DateTime.now())),
-            child: const Text('Hôm nay'),
+            child: Text(tr('Hôm nay')),
           ),
         ],
       ),
@@ -68,19 +69,19 @@ class _CalendarPageState extends State<CalendarPage> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   IconButton(
-                    tooltip: 'Tháng trước',
+                    tooltip: tr('Tháng trước'),
                     onPressed: () => move(-1),
                     icon: const Icon(Icons.chevron_left),
                   ),
                   Text(
-                    'Tháng ${first.month} / ${first.year}',
+                    trf("Tháng {0} / {1}", [first.month, first.year]),
                     style: const TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Tháng sau',
+                    tooltip: tr('Tháng sau'),
                     onPressed: () => move(1),
                     icon: const Icon(Icons.chevron_right),
                   ),
@@ -91,11 +92,11 @@ class _CalendarPageState extends State<CalendarPage> {
                 spacing: 14,
                 children: [
                   Text(
-                    'Thu  ${money(income, "₫", 1)}',
+                    tr("Thu") + '  ${money(income, "₫", 1)}',
                     style: const TextStyle(color: Colors.greenAccent),
                   ),
                   Text(
-                    'Chi  ${money(expense, "₫", 1)}',
+                    tr("Chi") + '  ${money(expense, "₫", 1)}',
                     style: const TextStyle(color: Colors.redAccent),
                   ),
                 ],
@@ -104,13 +105,13 @@ class _CalendarPageState extends State<CalendarPage> {
               Row(
                 children: [
                   for (final label in [
-                    'T2',
-                    'T3',
-                    'T4',
-                    'T5',
-                    'T6',
-                    'T7',
-                    'CN',
+                    tr('T2'),
+                    tr('T3'),
+                    tr('T4'),
+                    tr('T5'),
+                    tr('T6'),
+                    tr('T7'),
+                    tr('CN'),
                   ])
                     Expanded(
                       child: Center(
@@ -181,22 +182,25 @@ class _CalendarPageState extends State<CalendarPage> {
                 },
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Đỏ đậm hơn khi chi nhiều hơn • Chấm xanh khi có thu',
+              Text(
+                tr('Đỏ đậm hơn khi chi nhiều hơn • Chấm xanh khi có thu'),
                 style: TextStyle(color: Colors.white60, fontSize: 12),
               ),
               const Divider(height: 34),
               Text(
-                '${dateLabel(selected)}  ·  ${entries.length} giao dịch',
+                trf("{0}  ·  {1} giao dịch", [
+                  dateLabel(selected),
+                  entries.length,
+                ]),
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 17,
                 ),
               ),
               if (entries.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 20),
-                  child: Text('Ngày này chưa có giao dịch.'),
+                  child: Text(tr('Ngày này chưa có giao dịch.')),
                 ),
               for (final tx in entries)
                 Card(
@@ -204,8 +208,8 @@ class _CalendarPageState extends State<CalendarPage> {
                     title: Text(
                       widget.names[tx.categoryId] ??
                           (tx.type == TransactionType.transfer
-                              ? 'Chuyển ví'
-                              : 'Khác'),
+                              ? tr('Chuyển ví')
+                              : tr('Khác')),
                     ),
                     subtitle: Text(
                       [

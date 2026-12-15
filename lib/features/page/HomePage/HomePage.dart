@@ -1,3 +1,5 @@
+import 'screens/wallet_history.dart';
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import '../../../data/firebase/RecurringReminderStorage.dart';
 import '../../../data/model/RecurringReminderModel.dart';
 import '../NotificationsPage/NotificationsPage.dart';
@@ -32,8 +34,12 @@ class HomePage extends StatefulWidget {
   final String unit;
   final double rate;
   const HomePage({
-    super.key, required this.user, this.categories = const [],
-    this.rate = 1, this.initialHidden = false, this.unit = "₫",
+    super.key,
+    required this.user,
+    this.categories = const [],
+    this.rate = 1,
+    this.initialHidden = false,
+    this.unit = "₫",
   });
 
   @override
@@ -52,20 +58,40 @@ class _HomePageState extends State<HomePage>
   static const _textSecondary = Color(0xFF7A7A8C);
   static const _border = Color(0xFF2A2A38);
 
-late final _reminderStream=RecurringReminderStorage().watchReminders(widget.user.id);
-void _openRecurringReminders()=>_openAlerts(false);
-Future<void> _openAlerts(bool inbox) async{
- await Navigator.push<void>(context,MaterialPageRoute(builder:(_)=>inbox?NotificationsPage(userId:widget.user.id,categories:_allCategories):RecurringRemindersScreen(userId:widget.user.id,categories:_allCategories)));
- if(!mounted)return;
-context.read<WalletBloc>().add(RefreshWallets(widget.user.id));
-context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
-}
+  late final _reminderStream = RecurringReminderStorage().watchReminders(
+    widget.user.id,
+  );
+  void _openRecurringReminders() => _openAlerts(false);
+  Future<void> _openAlerts(bool inbox) async {
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => inbox
+            ? NotificationsPage(
+                userId: widget.user.id,
+                categories: _allCategories,
+              )
+            : RecurringRemindersScreen(
+                userId: widget.user.id,
+                categories: _allCategories,
+              ),
+      ),
+    );
+    if (!mounted) return;
+    context.read<WalletBloc>().add(RefreshWallets(widget.user.id));
+    context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
+  }
+
   Widget _buildRecurringRemindersSection() {
     return StreamBuilder<List<RecurringReminder>>(
       stream: _reminderStream,
       builder: (context, snapshot) {
-        final reminders = [...?snapshot.data]..removeWhere((item)=>item.isPaidThisPeriod)
-          ..sort((a, b) => a.dueIn(DateTime.now()).compareTo(b.dueIn(DateTime.now())));
+        final reminders = [...?snapshot.data]
+          ..removeWhere((item) => item.isPaidThisPeriod)
+          ..sort(
+            (a, b) =>
+                a.dueIn(DateTime.now()).compareTo(b.dueIn(DateTime.now())),
+          );
         final nearest = reminders.take(3).toList();
         return Padding(
           padding: EdgeInsets.symmetric(horizontal: 20.w),
@@ -79,47 +105,82 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(children: [
-                  Text('Nhắc nhở định kì', style: _sectionTitle()),
-                  if (reminders.isNotEmpty) ...[
-                    SizedBox(width: 7.w),
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 3.h),
-                      decoration: BoxDecoration(
-                        color: _gold.withValues(alpha: .12),
-                        borderRadius: BorderRadius.circular(10.r),
+                Row(
+                  children: [
+                    Text(tr('Nhắc nhở định kì'), style: _sectionTitle()),
+                    if (reminders.isNotEmpty) ...[
+                      SizedBox(width: 7.w),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 7.w,
+                          vertical: 3.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _gold.withValues(alpha: .12),
+                          borderRadius: BorderRadius.circular(10.r),
+                        ),
+                        child: Text(
+                          trf("{0} sắp tới", [
+                            reminders
+                                .where((item) => !item.isPaidThisPeriod)
+                                .length,
+                          ]),
+                          style: TextStyle(
+                            color: _gold,
+                            fontSize: 9.sp,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
-                      child: Text('${reminders.where((item) => !item.isPaidThisPeriod).length} sắp tới',
-                        style: TextStyle(color: _gold, fontSize: 9.sp, fontWeight: FontWeight.w700)),
+                    ],
+                    const Spacer(),
+                    TextButton.icon(
+                      onPressed: _openRecurringReminders,
+                      icon: Icon(Icons.add_rounded, size: 15.sp),
+                      label: Text(
+                        tr('Thêm'),
+                        style: TextStyle(
+                          fontSize: 10.sp,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      style: TextButton.styleFrom(
+                        foregroundColor: _gold,
+                        padding: EdgeInsets.symmetric(horizontal: 8.w),
+                        minimumSize: Size(0, 30.h),
+                      ),
                     ),
                   ],
-                  const Spacer(),
-                  TextButton.icon(
-                    onPressed: _openRecurringReminders,
-                    icon: Icon(Icons.add_rounded, size: 15.sp),
-                    label: Text('Thêm', style: TextStyle(fontSize: 10.sp, fontWeight: FontWeight.w700)),
-                    style: TextButton.styleFrom(
-                      foregroundColor: _gold,
-                      padding: EdgeInsets.symmetric(horizontal: 8.w),
-                      minimumSize: Size(0, 30.h),
-                    ),
-                  ),
-                ]),
+                ),
                 SizedBox(height: 7.h),
                 if (snapshot.hasError)
-                  _reminderMessage('Không tải được nhắc nhở định kì.', Icons.cloud_off_rounded)
-                else if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData)
-                  _reminderMessage('Đang tải nhắc nhở…', Icons.event_repeat_rounded)
+                  _reminderMessage(
+                    tr('Không tải được nhắc nhở định kì.'),
+                    Icons.cloud_off_rounded,
+                  )
+                else if (snapshot.connectionState == ConnectionState.waiting &&
+                    !snapshot.hasData)
+                  _reminderMessage(
+                    tr('Đang tải nhắc nhở…'),
+                    Icons.event_repeat_rounded,
+                  )
                 else if (nearest.isEmpty)
                   GestureDetector(
                     onTap: _openRecurringReminders,
-                    child: _reminderMessage('Chưa có nhắc nhở. Chạm để thêm khoản định kì.', Icons.add_alarm_rounded),
+                    child: _reminderMessage(
+                      tr('Chưa có nhắc nhở. Chạm để thêm khoản định kì.'),
+                      Icons.add_alarm_rounded,
+                    ),
                   )
                 else
-                  ...nearest.map((reminder) => Padding(
-                    padding: EdgeInsets.only(bottom: reminder == nearest.last ? 0 : 7.h),
-                    child: _buildHomeReminderItem(reminder),
-                  )),
+                  ...nearest.map(
+                    (reminder) => Padding(
+                      padding: EdgeInsets.only(
+                        bottom: reminder == nearest.last ? 0 : 7.h,
+                      ),
+                      child: _buildHomeReminderItem(reminder),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -129,31 +190,53 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
   }
 
   Widget _reminderMessage(String text, IconData icon) => Container(
-        width: double.infinity,
-        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 15.h),
-        decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(16.r), border: Border.all(color: _border)),
-        child: Row(children: [
-          Icon(icon, color: _gold, size: 18.sp),
-          SizedBox(width: 9.w),
-          Expanded(child: Text(text, style: TextStyle(color: _textSecondary, fontSize: 11.sp))),
-        ]),
-      );
+    width: double.infinity,
+    padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 15.h),
+    decoration: BoxDecoration(
+      color: _card,
+      borderRadius: BorderRadius.circular(16.r),
+      border: Border.all(color: _border),
+    ),
+    child: Row(
+      children: [
+        Icon(icon, color: _gold, size: 18.sp),
+        SizedBox(width: 9.w),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(color: _textSecondary, fontSize: 11.sp),
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _buildHomeReminderItem(RecurringReminder reminder) {
     final category = _categoryById(reminder.categoryId);
     final dueDate = reminder.dueIn(DateTime.now());
     final now = DateTime.now();
-    final daysLeft = dueDate.difference(DateTime(now.year, now.month, now.day)).inDays;
-    final dueLabel = daysLeft<0?'Quá hạn '+(-daysLeft).toString()+' ngày':daysLeft == 0 ? 'Hôm nay' : daysLeft == 1 ? 'Ngày mai' : 'Còn $daysLeft ngày';
+    final daysLeft = dueDate
+        .difference(DateTime(now.year, now.month, now.day))
+        .inDays;
+    final dueLabel = daysLeft < 0
+        ? tr('Quá hạn ') + (-daysLeft).toString() + tr(' ngày')
+        : daysLeft == 0
+        ? tr('Hôm nay')
+        : daysLeft == 1
+        ? tr('Ngày mai')
+        : trf("Còn {0} ngày", [daysLeft]);
     final paidLabel = switch (reminder.repeat) {
-      ReminderRepeat.weekly => 'Đã trả tuần này',
-      ReminderRepeat.monthly => 'Đã trả T${DateTime.now().month}',
-      ReminderRepeat.yearly => 'Đã trả năm nay',
+      ReminderRepeat.weekly => tr('Đã trả tuần này'),
+      ReminderRepeat.monthly => trf("Đã trả T{0}", [DateTime.now().month]),
+      ReminderRepeat.yearly => tr('Đã trả năm nay'),
     };
     final repeatLabel = switch (reminder.repeat) {
-      ReminderRepeat.weekly => 'Hàng tuần',
-      ReminderRepeat.monthly => 'Ngày ${reminder.dueDay} hàng tháng',
-      ReminderRepeat.yearly => 'Ngày ${reminder.dueDay}/${reminder.dueMonth} hàng năm',
+      ReminderRepeat.weekly => tr('Hàng tuần'),
+      ReminderRepeat.monthly => trf("Ngày {0} hàng tháng", [reminder.dueDay]),
+      ReminderRepeat.yearly => trf("Ngày {0}/{1} hàng năm", [
+        reminder.dueDay,
+        reminder.dueMonth,
+      ]),
     };
     final amount = _isHidden ? '••••••' : _fmt(reminder.amount);
     return InkWell(
@@ -166,59 +249,124 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
           borderRadius: BorderRadius.circular(15.r),
           border: Border.all(color: _border, width: 1.w),
         ),
-        child: Column(children: [
-          Row(children: [
-            Container(
-              width: 30.w,
-              height: 30.w,
-              decoration: BoxDecoration(color: _gold.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(9.r)),
-              child: Center(child: Text(category?.icon ?? '🧾', style: TextStyle(fontSize: 14.sp))),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 30.w,
+                  height: 30.w,
+                  decoration: BoxDecoration(
+                    color: _gold.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(9.r),
+                  ),
+                  child: Center(
+                    child: Text(
+                      category?.icon ?? '🧾',
+                      style: TextStyle(fontSize: 14.sp),
+                    ),
+                  ),
+                ),
+                SizedBox(width: 8.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        reminder.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: _textPrimary,
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      SizedBox(height: 2.h),
+                      Text(
+                        '${category?.displayName ?? tr('Nhắc nhở')} · $repeatLabel',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: _textSecondary, fontSize: 9.sp),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 5.w),
+                Text(
+                  amount,
+                  style: TextStyle(
+                    color: _gold,
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
             ),
-            SizedBox(width: 8.w),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(reminder.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: _textPrimary, fontSize: 11.sp, fontWeight: FontWeight.w700)),
-              SizedBox(height: 2.h),
-              Text('${category?.name ?? 'Nhắc nhở'} · $repeatLabel', maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: _textSecondary, fontSize: 9.sp)),
-            ])),
-            SizedBox(width: 5.w),
-            Text(amount, style: TextStyle(color: _gold, fontSize: 10.sp, fontWeight: FontWeight.w800)),
-          ]),
-          SizedBox(height: 7.h),
-          Row(children: [
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 4.h),
-              decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(10.r)),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Icons.schedule_rounded, size: 10.sp, color: _gold),
-                SizedBox(width: 3.w),
-                Text(dueLabel, style: TextStyle(color: _textSecondary, fontSize: 8.sp, fontWeight: FontWeight.w600)),
-              ]),
+            SizedBox(height: 7.h),
+            Row(
+              children: [
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 4.h),
+                  decoration: BoxDecoration(
+                    color: _surface,
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.schedule_rounded, size: 10.sp, color: _gold),
+                      SizedBox(width: 3.w),
+                      Text(
+                        dueLabel,
+                        style: TextStyle(
+                          color: _textSecondary,
+                          fontSize: 8.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Spacer(),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                  decoration: BoxDecoration(
+                    color: reminder.isPaidThisPeriod
+                        ? const Color(0xFF2ECC8A).withValues(alpha: .14)
+                        : _gold,
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                  child: Text(
+                    reminder.isPaidThisPeriod ? paidLabel : tr('Chưa trả'),
+                    style: TextStyle(
+                      color: reminder.isPaidThisPeriod
+                          ? const Color(0xFF2ECC8A)
+                          : const Color(0xFF241900),
+                      fontSize: 8.sp,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const Spacer(),
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-              decoration: BoxDecoration(
-                color: reminder.isPaidThisPeriod ? const Color(0xFF2ECC8A).withValues(alpha: .14) : _gold,
-                borderRadius: BorderRadius.circular(10.r),
-              ),
-              child: Text(reminder.isPaidThisPeriod ? paidLabel : 'Chưa trả',
-                style: TextStyle(color: reminder.isPaidThisPeriod ? const Color(0xFF2ECC8A) : const Color(0xFF241900), fontSize: 8.sp, fontWeight: FontWeight.w800)),
-            ),
-          ]),
-        ]),
+          ],
+        ),
       ),
     );
   }
+
   late final AnimationController _fadeCtrl;
   late final Animation<double> _fadeAnim;
 
   late bool _isHidden = widget.initialHidden;
   @override
-  void didUpdateWidget(covariant HomePage oldWidget){
+  void didUpdateWidget(covariant HomePage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if(oldWidget.initialHidden!=widget.initialHidden)_isHidden=widget.initialHidden;
+    if (oldWidget.initialHidden != widget.initialHidden)
+      _isHidden = widget.initialHidden;
   }
+
   int _selectedWalletIndex = 0;
 
   @override
@@ -259,27 +407,27 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
 
     // 1. Dưới 1 phút
     if (diff.inMinutes < 1) {
-      return 'Vừa xong';
+      return tr('Vừa xong');
     }
 
     // 2. Dưới 1 giờ → phút
     if (diff.inMinutes < 60) {
-      return '${diff.inMinutes} phút trước';
+      return trf("{0} phút trước", [diff.inMinutes]);
     }
 
     // 3. Dưới 24 giờ → giờ
     if (diff.inHours < 24) {
-      return '${diff.inHours} giờ trước';
+      return trf("{0} giờ trước", [diff.inHours]);
     }
 
     // 4. Hôm qua
     if (diff.inDays == 1) {
-      return 'Hôm qua';
+      return tr('Hôm qua');
     }
 
     // 5. 2–6 ngày trước
     if (diff.inDays < 7) {
-      return '${diff.inDays} ngày trước';
+      return trf("{0} ngày trước", [diff.inDays]);
     }
 
     // 6. Lâu hơn → format ngày
@@ -335,8 +483,13 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
               SliverToBoxAdapter(child: SizedBox(height: 20.h)),
               SliverToBoxAdapter(child: _buildWalletSection()),
               SliverToBoxAdapter(child: SizedBox(height: 24.h)),
-              SliverToBoxAdapter(child: PlanningLinks(uid:widget.user.id,categories:_allCategories)),
-              SliverToBoxAdapter(child:_buildRecurringRemindersSection()),
+              SliverToBoxAdapter(
+                child: PlanningLinks(
+                  uid: widget.user.id,
+                  categories: _allCategories,
+                ),
+              ),
+              SliverToBoxAdapter(child: _buildRecurringRemindersSection()),
               SliverToBoxAdapter(child: SizedBox(height: 18.h)),
               SliverToBoxAdapter(child: _buildChartSection()),
               SliverToBoxAdapter(child: SizedBox(height: 24.h)),
@@ -353,10 +506,10 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
   Widget _buildGreeting() {
     final hour = DateTime.now().hour;
     final greeting = hour < 12
-        ? 'Chào buổi sáng'
+        ? tr('Chào buổi sáng')
         : hour < 18
-        ? 'Chào buổi chiều'
-        : 'Chào buổi tối';
+        ? tr('Chào buổi chiều')
+        : tr('Chào buổi tối');
     final name = widget.user.name;
 
     return Padding(
@@ -415,21 +568,23 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
                 ),
               ),
               SizedBox(width: 8.w),
-              GestureDetector(onTap:()=>_openAlerts(true),child:
-              Container(
-                width: 38.w,
-                height: 38.w,
-                decoration: BoxDecoration(
-                  color: _surface,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: _border, width: 1.w),
+              GestureDetector(
+                onTap: () => _openAlerts(true),
+                child: Container(
+                  width: 38.w,
+                  height: 38.w,
+                  decoration: BoxDecoration(
+                    color: _surface,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: _border, width: 1.w),
+                  ),
+                  child: Icon(
+                    Icons.notifications_outlined,
+                    color: _textSecondary,
+                    size: 18.sp,
+                  ),
                 ),
-                child: Icon(
-                  Icons.notifications_outlined,
-                  color: _textSecondary,
-                  size: 18.sp,
-                ),
-              )),
+              ),
               SizedBox(width: 8.w),
               // Avatar
               Container(
@@ -475,7 +630,7 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
               padding: EdgeInsets.symmetric(horizontal: 20.w),
               child: Row(
                 children: [
-                  Text('Ví của tôi', style: _sectionTitle()),
+                  Text(tr('Ví của tôi'), style: _sectionTitle()),
                   const Spacer(),
                   Text(
                     _isHidden
@@ -651,7 +806,23 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
         wallet.name.toLowerCase().contains('cash');
 
     return GestureDetector(
-      onTap: () => setState(() => _selectedWalletIndex = index),
+      onTap: () {
+        setState(() => _selectedWalletIndex = index);
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => WalletHistory(
+              walletId: wallet.id,
+              uid: widget.user.id,
+              wallets: context.read<WalletBloc>(),
+              transactions: context.read<TransactionBloc>(),
+              categories: _allCategories,
+              unit: widget.unit,
+              rate: widget.rate,
+              hidden: _isHidden,
+            ),
+          ),
+        );
+      },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         width: 200.w,
@@ -726,7 +897,7 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
                       SizedBox(width: 8.w),
                       Expanded(
                         child: Text(
-                          wallet.name,
+                          wallet.walletLabel,
                           style: TextStyle(
                             fontSize: 12.sp,
                             color: _textSecondary,
@@ -750,7 +921,7 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
 
                   // Balance label
                   Text(
-                    'Số dư',
+                    tr('Số dư'),
                     style: TextStyle(fontSize: 11.sp, color: _textSecondary),
                   ),
                   SizedBox(height: 4.h),
@@ -833,13 +1004,16 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: _gold.withValues(alpha: 0.12),
-                border: Border.all(color: _gold.withValues(alpha: 0.3), width: 1.w),
+                border: Border.all(
+                  color: _gold.withValues(alpha: 0.3),
+                  width: 1.w,
+                ),
               ),
               child: Icon(Icons.add_rounded, color: _gold, size: 18.sp),
             ),
             SizedBox(height: 8.h),
             Text(
-              'Thêm ví',
+              tr('Thêm ví'),
               style: TextStyle(
                 fontSize: 12.sp,
                 color: _gold,
@@ -872,12 +1046,12 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
               ),
               SizedBox(height: 8.h),
               Text(
-                'Chưa có ví nào',
+                tr('Chưa có ví nào'),
                 style: TextStyle(fontSize: 13.sp, color: _textSecondary),
               ),
               SizedBox(height: 4.h),
               Text(
-                'Nhấn + để thêm ví',
+                tr('Nhấn + để thêm ví'),
                 style: TextStyle(
                   fontSize: 12.sp,
                   color: _gold,
@@ -905,7 +1079,7 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
         final chartCategories = expByCat.entries.map((e) {
           final cat = _categoryById(e.key);
           return _ChartItem(
-            name: cat?.name ?? 'Khác',
+            name: cat?.displayName ?? tr('Khác'),
             amount: e.value,
             color: cat != null ? _parseColor(cat.colorHex) : _textSecondary,
           );
@@ -927,7 +1101,10 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
               children: [
                 Row(
                   children: [
-                    Text('Chi tiêu tháng ${now.month}', style: _sectionTitle()),
+                    Text(
+                      trf("Chi tiêu tháng {0}", [now.month]),
+                      style: _sectionTitle(),
+                    ),
                     const Spacer(),
                     AnimatedSwitcher(
                       duration: const Duration(milliseconds: 200),
@@ -978,7 +1155,7 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  'Tổng',
+                                  tr('Tổng'),
                                   style: TextStyle(
                                     fontSize: 10.sp,
                                     color: _textSecondary,
@@ -987,9 +1164,7 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
                                 AnimatedSwitcher(
                                   duration: const Duration(milliseconds: 200),
                                   child: Text(
-                                    _isHidden
-                                        ? '•••'
-                                        : _fmt(total),
+                                    _isHidden ? '•••' : _fmt(total),
                                     key: ValueKey(_isHidden),
                                     style: TextStyle(
                                       fontSize: 14.sp,
@@ -1113,7 +1288,7 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
         children: [
           Row(
             children: [
-              Text('Giao dịch gần đây', style: _sectionTitle()),
+              Text(tr('Giao dịch gần đây'), style: _sectionTitle()),
               const Spacer(),
               _Shimmer(
                 width: 60.w,
@@ -1189,7 +1364,7 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
       height: 80.h,
       child: Center(
         child: Text(
-          'Chưa có chi tiêu tháng này',
+          tr('Chưa có chi tiêu tháng này'),
           style: TextStyle(fontSize: 13.sp, color: _textSecondary),
         ),
       ),
@@ -1244,7 +1419,7 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
             children: [
               Row(
                 children: [
-                  Text('Giao dịch gần đây', style: _sectionTitle()),
+                  Text(tr('Giao dịch gần đây'), style: _sectionTitle()),
                   const Spacer(),
                   GestureDetector(
                     onTap: () {
@@ -1262,7 +1437,7 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
                       );
                     },
                     child: Text(
-                      'Xem tất cả',
+                      tr('Xem tất cả'),
                       style: TextStyle(
                         fontSize: 13.sp,
                         color: _gold,
@@ -1299,7 +1474,7 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
 
   Widget _buildTxItem(TransactionModel tx, {required bool isLast}) {
     final cat = _categoryById(tx.categoryId);
-    final catName = cat?.name ?? 'Khác';
+    final catName = cat?.displayName ?? tr('Khác');
     final catColor = cat != null ? _parseColor(cat.colorHex) : _textSecondary;
     final isExpense = tx.type == TransactionType.expense;
     final isTransfer = tx.type == TransactionType.transfer;
@@ -1415,7 +1590,7 @@ context.read<TransactionBloc>().add(RefreshTransactions(widget.user.id));
             ),
             SizedBox(height: 8.h),
             Text(
-              'Chưa có giao dịch nào',
+              tr('Chưa có giao dịch nào'),
               style: TextStyle(fontSize: 13.sp, color: _textSecondary),
             ),
           ],
@@ -1526,7 +1701,8 @@ class _Shimmer extends StatefulWidget {
   State<_Shimmer> createState() => _ShimmerState();
 }
 
-class _ShimmerState extends State<_Shimmer> with SingleTickerProviderStateMixin {
+class _ShimmerState extends State<_Shimmer>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _ctrl;
   late final Animation<double> _anim;
 

@@ -56,16 +56,19 @@ class RecurringReminderStorage {
     return saved;
   }
 
-  Future<void> pay(RecurringReminder shown) async {
+  Future<void> pay(
+    RecurringReminder shown, {
+    required bool recordExpense,
+  }) async {
     final db = FirebaseFirestore.instance;
     final ref = _items.doc(shown.id);
     final expense = db.collection('Transactions').doc();
-    await db.runTransaction((tx) async {
+    final failure = await db.runTransaction<String?>((tx) async {
       final data = (await tx.get(ref)).data();
-      if (data == null) throw StateError('Nhắc nhở đã bị xóa.');
+      if (data == null) return 'Nhắc nhở đã bị xóa.';
       final item = RecurringReminder.fromJson(data, ref.id);
       final now = DateTime.now();
-      if (item.paidIn(now)) return;
+      if (item.paidIn(now)) return null;
       if (item.userId != shown.userId ||
           item.amount != shown.amount ||
           item.walletId != shown.walletId ||
@@ -74,14 +77,14 @@ class RecurringReminderStorage {
           item.name != shown.name ||
           item.repeat != shown.repeat ||
           item.dueIn(now) != shown.dueIn(now))
-        throw StateError('Thông tin đã thay đổi. Hãy tải lại.');
-      if (item.autoRecordExpense) {
+        return 'Thông tin đã thay đổi. Hãy tải lại.';
+      if (recordExpense && item.autoRecordExpense) {
+        if (item.walletId.trim().isEmpty) return 'Hãy chọn lại ví.';
         final wallet = db.collection('Wallets').doc(item.walletId);
         final w = (await tx.get(wallet)).data();
-        if (w == null || w['userId'] != item.userId)
-          throw StateError('Hãy chọn lại ví.');
+        if (w == null || w['userId'] != item.userId) return 'Hãy chọn lại ví.';
         final balance = (w['balance'] as num) - item.amount;
-        if (balance < 0) throw StateError('Ví không đủ số dư.');
+        if (balance < 0) return 'Ví không đủ số dư.';
         tx.update(wallet, {'balance': balance});
         tx.set(
           expense,
@@ -99,8 +102,16 @@ class RecurringReminderStorage {
           ).toJson(),
         );
       }
-      tx.update(ref, {'isPaid': true, 'paidAt': Timestamp.fromDate(now)});
+      // Normalize defaults on reminders created before the current rules.
+      tx.update(ref, {
+        ...item.toJson(),
+        'isPaid': true,
+        'paidAt': FieldValue.serverTimestamp(),
+      });
+      return null;
     });
+    // Throw outside the callback so Flutter Web preserves the Dart error.
+    if (failure != null) throw StateError(failure);
   }
 
   Future<void> delete(String id) => _items.doc(id).delete();

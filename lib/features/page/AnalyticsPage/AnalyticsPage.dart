@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -126,7 +127,7 @@ class _AnalyticsPageState extends State<AnalyticsPage>
     return map.entries.map((e) {
       final cat = _catById(e.key);
       return _CatStat(
-        name: cat?.name ?? 'Khác',
+        name: cat?.displayName ?? tr('Khác'),
         icon: cat?.icon ?? '📌',
         amount: e.value,
         color: _parseColor(cat?.colorHex ?? '#7A7A8C'),
@@ -137,7 +138,15 @@ class _AnalyticsPageState extends State<AnalyticsPage>
   List<_BarData> get _weekBars {
     final now = DateTime.now();
     final weekStart = now.subtract(Duration(days: now.weekday - 1));
-    const labels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+    final labels = [
+      tr('T2'),
+      tr('T3'),
+      tr('T4'),
+      tr('T5'),
+      tr('T6'),
+      tr('T7'),
+      tr('CN'),
+    ];
     return List.generate(7, (i) {
       final dayStart = DateTime(
         weekStart.year,
@@ -191,7 +200,11 @@ class _AnalyticsPageState extends State<AnalyticsPage>
                 t.date.isBefore(rangeEnd),
           )
           .fold(0.0, (s, t) => s + t.amount);
-      return _BarData(label: 'Tuần ${i + 1}', income: inc, expense: exp);
+      return _BarData(
+        label: trf("Tuần {0}", [i + 1]),
+        income: inc,
+        expense: exp,
+      );
     });
   }
 
@@ -215,7 +228,11 @@ class _AnalyticsPageState extends State<AnalyticsPage>
                 t.date.year == now.year,
           )
           .fold(0.0, (s, t) => s + t.amount);
-      return _BarData(label: 'T$month', income: inc, expense: exp);
+      return _BarData(
+        label: appLanguage.value == 'vi' ? 'T$month' : '$month',
+        income: inc,
+        expense: exp,
+      );
     });
   }
 
@@ -297,7 +314,7 @@ class _AnalyticsPageState extends State<AnalyticsPage>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Thống kê',
+                tr('Thống kê'),
                 style: TextStyle(
                   fontSize: 24.sp,
                   fontWeight: FontWeight.w800,
@@ -306,17 +323,22 @@ class _AnalyticsPageState extends State<AnalyticsPage>
                 ),
               ),
               Text(
-                'Tổng quan tài chính',
+                tr('Tổng quan tài chính'),
                 style: TextStyle(fontSize: 13.sp, color: _textSecondary),
               ),
             ],
           ),
           const Spacer(),
           IconButton(
-            tooltip: 'Biểu đồ canvas',
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => CanvasChartsPage(transactions: listTran, categories: widget.categories),
-            )),
+            tooltip: tr('Biểu đồ canvas'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => CanvasChartsPage(
+                  transactions: listTran,
+                  categories: widget.categories,
+                ),
+              ),
+            ),
             icon: const Icon(Icons.show_chart_rounded, color: _gold),
           ),
           // Year badge
@@ -325,7 +347,10 @@ class _AnalyticsPageState extends State<AnalyticsPage>
             decoration: BoxDecoration(
               color: _gold.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(20.r),
-              border: Border.all(color: _gold.withValues(alpha: 0.3), width: 1.w),
+              border: Border.all(
+                color: _gold.withValues(alpha: 0.3),
+                width: 1.w,
+              ),
             ),
             child: Row(
               children: [
@@ -373,7 +398,7 @@ class _AnalyticsPageState extends State<AnalyticsPage>
                   ),
                   child: Center(
                     child: Text(
-                      _periods[i],
+                      tr(_periods[i]),
                       style: TextStyle(
                         fontSize: 13.sp,
                         fontWeight: isSelected
@@ -399,10 +424,11 @@ class _AnalyticsPageState extends State<AnalyticsPage>
     final rate = _savingRate;
     return BlocBuilder<TransactionBloc, TransactionState>(
       builder: (context, state) {
-        final listTransaction = state is TransactionLoaded ? state.transactions : <TransactionModel>[];
-        if(listTransaction.isNotEmpty){
+        final listTransaction = state is TransactionLoaded
+            ? state.transactions
+            : <TransactionModel>[];
+        if (listTransaction.isNotEmpty) {
           listTran = listTransaction;
-
         }
         return Padding(
           padding: EdgeInsets.symmetric(horizontal: 20.w),
@@ -427,7 +453,9 @@ class _AnalyticsPageState extends State<AnalyticsPage>
                     end: Alignment.bottomRight,
                   ),
                   border: Border.all(
-                    color: (_netBalance >= 0 ? _green : _red).withValues(alpha: 0.3),
+                    color: (_netBalance >= 0 ? _green : _red).withValues(
+                      alpha: 0.3,
+                    ),
                     width: 1.w,
                   ),
                 ),
@@ -453,7 +481,7 @@ class _AnalyticsPageState extends State<AnalyticsPage>
                         Row(
                           children: [
                             Text(
-                              'Cân đối',
+                              tr('Cân đối'),
                               style: TextStyle(
                                 fontSize: 12.sp,
                                 color: _textSecondary,
@@ -471,7 +499,7 @@ class _AnalyticsPageState extends State<AnalyticsPage>
                                 borderRadius: BorderRadius.circular(6.r),
                               ),
                               child: Text(
-                                _netBalance >= 0 ? '↑ Dư' : '↓ Âm',
+                                _netBalance >= 0 ? tr('↑ Dư') : tr('↓ Âm'),
                                 style: TextStyle(
                                   fontSize: 11.sp,
                                   color: _netBalance >= 0 ? _green : _red,
@@ -496,7 +524,7 @@ class _AnalyticsPageState extends State<AnalyticsPage>
                         Row(
                           children: [
                             Text(
-                              'Tỉ lệ tiết kiệm',
+                              tr('Tỉ lệ tiết kiệm'),
                               style: TextStyle(
                                 fontSize: 11.sp,
                                 color: _textSecondary,
@@ -538,7 +566,7 @@ class _AnalyticsPageState extends State<AnalyticsPage>
                 children: [
                   Expanded(
                     child: _buildMiniCard(
-                      label: 'Thu nhập',
+                      label: tr('Thu nhập'),
                       value: _totalIncome,
                       color: _green,
                       icon: Icons.trending_up_rounded,
@@ -547,7 +575,7 @@ class _AnalyticsPageState extends State<AnalyticsPage>
                   SizedBox(width: 12.w),
                   Expanded(
                     child: _buildMiniCard(
-                      label: 'Chi tiêu',
+                      label: tr('Chi tiêu'),
                       value: _totalExpense,
                       color: _red,
                       icon: Icons.trending_down_rounded,
@@ -558,7 +586,6 @@ class _AnalyticsPageState extends State<AnalyticsPage>
             ],
           ),
         );
-
       },
     );
   }
@@ -622,11 +649,11 @@ class _AnalyticsPageState extends State<AnalyticsPage>
   String get _barTitle {
     switch (_selectedPeriod) {
       case 0:
-        return 'Thu & Chi theo tuần';
+        return tr('Thu & Chi theo tuần');
       case 1:
-        return 'Thu & Chi theo tháng';
+        return tr('Thu & Chi theo tháng');
       default:
-        return 'Thu & Chi theo năm';
+        return tr('Thu & Chi theo năm');
     }
   }
 
@@ -665,9 +692,9 @@ class _AnalyticsPageState extends State<AnalyticsPage>
                 ),
                 const Spacer(),
                 // Legend
-                _legend(_green, 'Thu'),
+                _legend(_green, tr('Thu')),
                 SizedBox(width: 12.w),
-                _legend(_red, 'Chi'),
+                _legend(_red, tr('Chi')),
               ],
             ),
             SizedBox(height: 20.h),
@@ -799,7 +826,7 @@ class _AnalyticsPageState extends State<AnalyticsPage>
 
   String _selectedBarLabel(_BarData bar) {
     if (_selectedPeriod == 2) {
-      return 'Tháng ${_selectedBarIndex + 1}';
+      return trf("Tháng {0}", [_selectedBarIndex + 1]);
     }
     return bar.label;
   }
@@ -881,7 +908,7 @@ class _AnalyticsPageState extends State<AnalyticsPage>
             Row(
               children: [
                 Text(
-                  'Phân bổ chi tiêu',
+                  tr('Phân bổ chi tiêu'),
                   style: TextStyle(
                     fontSize: 15.sp,
                     fontWeight: FontWeight.w700,
@@ -917,7 +944,7 @@ class _AnalyticsPageState extends State<AnalyticsPage>
             SizedBox(height: 24.h),
 
             stats.isEmpty
-                ? _buildEmptyState('Chưa có dữ liệu chi tiêu')
+                ? _buildEmptyState(tr('Chưa có dữ liệu chi tiêu'))
                 : Row(
                     children: [
                       // Donut
@@ -931,7 +958,7 @@ class _AnalyticsPageState extends State<AnalyticsPage>
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  'Chi tiêu',
+                                  tr('Chi tiêu'),
                                   style: TextStyle(
                                     fontSize: 10.sp,
                                     color: _textSecondary,
@@ -1029,7 +1056,7 @@ class _AnalyticsPageState extends State<AnalyticsPage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Chi tiết danh mục',
+            tr('Chi tiết danh mục'),
             style: TextStyle(
               fontSize: 15.sp,
               fontWeight: FontWeight.w700,
@@ -1123,7 +1150,9 @@ class _AnalyticsPageState extends State<AnalyticsPage>
                           Align(
                             alignment: Alignment.centerRight,
                             child: Text(
-                              '${(pct * 100).toStringAsFixed(1)}% tổng chi tiêu',
+                              trf("{0}% tổng chi tiêu", [
+                                (pct * 100).toStringAsFixed(1),
+                              ]),
                               style: TextStyle(
                                 fontSize: 10.sp,
                                 color: s.color.withValues(alpha: 0.8),

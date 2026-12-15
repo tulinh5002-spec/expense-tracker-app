@@ -1,3 +1,5 @@
+import '../../data/repositories/services/CategoryService.dart';
+import '../../features/page/SettingsPage/settings_text.dart';
 import 'dart:async';
 import '../../features/page/SettingsPage/exchange_rates.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -38,6 +40,7 @@ class MainNavigationScreen extends StatefulWidget {
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   late SettingsPrefs _prefs;
   late UserModel _profile;
+  final _visited = <int>{4}; // Settings listens for alerts even when hidden.
   int _selectedIndex = 0;
   List<Widget> _pages = [];
   late WalletBloc _walletBloc;
@@ -66,6 +69,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     super.initState();
     _profile = widget.user;
     _selectedIndex = widget.initialIndex;
+    _visited.add(_selectedIndex);
     _walletBloc = WalletBloc()..add(LoadWallets(widget.user.id));
     _transactionBloc = TransactionBloc()
       ..add(LoadRecentTransactions(widget.user.id));
@@ -87,7 +91,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       widget.user.id,
     );
     if (!mounted) return;
-    _loadCategories();
+    appLanguage.value = _prefs.text.language;
+    unawaited(_prefs.store.setString("ui.language", appLanguage.value));
+    _loadPages();
+    unawaited(_loadCategories());
     _refreshRates();
     _rateTimer = Timer.periodic(
       const Duration(hours: 1),
@@ -98,6 +105,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   Future<void> _loadCategories() async {
     try {
       final customs = await CategoryStorage().getCategories(widget.user.id);
+      await CategoryService.ready;
       if (!mounted) return;
       setState(() {
         _categories = [...SampleData.categories, ...customs];
@@ -173,6 +181,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   void _onTap(int index) {
     if (_selectedIndex == index) return;
+    _visited.add(index);
     setState(() => _selectedIndex = index);
   }
 
@@ -194,7 +203,16 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
     return Scaffold(
       backgroundColor: _bg,
-      body: IndexedStack(index: _selectedIndex, children: _pages),
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: [
+          for (var i = 0; i < _pages.length; i++)
+            TickerMode(
+              enabled: i == _selectedIndex,
+              child: _visited.contains(i) ? _pages[i] : const SizedBox.shrink(),
+            ),
+        ],
+      ),
       bottomNavigationBar: _buildBottomNav(),
     );
   }

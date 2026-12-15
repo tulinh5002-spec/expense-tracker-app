@@ -89,6 +89,10 @@ class _DisplayOptionsState extends State<DisplayOptions> {
           ? await prefs.store.setString(prefs.key('language'), choice)
           : await prefs.setUnit(choice);
       if (!ok) throw StateError('prefs');
+      if (widget.language) {
+        appLanguage.value = choice;
+        await prefs.store.setString('ui.language', choice);
+      }
       if (mounted) Navigator.pop(context, true);
     } catch (_) {
       if (mounted)
@@ -117,7 +121,7 @@ class _DisplayOptionsState extends State<DisplayOptions> {
                 Text(
                   t(
                     lang
-                        ? 'Áp dụng cho Cài đặt và thanh điều hướng'
+                        ? 'Áp dụng cho giao diện ứng dụng. Nội dung bạn nhập được giữ nguyên.'
                         : 'Chỉ quy đổi trên trang chủ. Sổ giao dịch vẫn dùng VND.',
                   ),
                   style: const TextStyle(color: Colors.white70, height: 1.5),

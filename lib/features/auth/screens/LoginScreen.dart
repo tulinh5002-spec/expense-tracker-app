@@ -1,3 +1,4 @@
+import 'package:expense_tracker/features/page/SettingsPage/settings_text.dart';
 import '../admin_guard.dart';
 import '../session_method.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -45,8 +46,9 @@ class _LoginScreenState extends State<LoginScreen>
     final verify = widget.onBiometric;
     if (verify == null) {
       setState(
-        () => _notice =
-            'Chỉ hỗ trợ đăng nhập bằng email và mật khẩu. Hãy đăng nhập thủ công rồi bật sinh trắc học trong Cài đặt → Bảo mật.',
+        () => _notice = tr(
+          'Chỉ hỗ trợ đăng nhập bằng email và mật khẩu. Hãy đăng nhập thủ công rồi bật sinh trắc học trong Cài đặt → Bảo mật.',
+        ),
       );
       return;
     }
@@ -64,7 +66,7 @@ class _LoginScreenState extends State<LoginScreen>
         setState(() {
           _isLoading = false;
           _checking = false;
-          if (!valid) _notice = 'Xác minh chưa thành công';
+          if (!valid) _notice = tr('Xác minh chưa thành công');
         });
     }
   }
@@ -125,9 +127,8 @@ class _LoginScreenState extends State<LoginScreen>
     final email = await Navigator.push<String>(
       context,
       MaterialPageRoute(
-        builder: (_) => ForgotPasswordScreen(
-          initialEmail: _emailController.text.trim(),
-        ),
+        builder: (_) =>
+            ForgotPasswordScreen(initialEmail: _emailController.text.trim()),
       ),
     );
     if (email != null && mounted) {
@@ -166,7 +167,7 @@ class _LoginScreenState extends State<LoginScreen>
             );
       final authUser = credential.user;
       if (authUser == null)
-        throw Exception('Không thể lấy thông tin tài khoản');
+        throw Exception(tr('Không thể lấy thông tin tài khoản'));
 
       if (await AdminGuard.blockIfAdmin(authUser.uid)) {
         if (mounted) {
@@ -236,7 +237,7 @@ class _LoginScreenState extends State<LoginScreen>
       if (context.mounted && error.code != GoogleSignInExceptionCode.canceled) {
         displayMessageToUser(
           context,
-          'Không thể đăng nhập bằng Google (${error.code.name}).',
+          trf("Không thể đăng nhập bằng Google ({0}).", [error.code.name]),
           isSuccess: false,
         );
       }
@@ -244,24 +245,35 @@ class _LoginScreenState extends State<LoginScreen>
       if (context.mounted) {
         final message = withGoogle
             ? switch (error.code) {
-                'unauthorized-domain' =>
+                'unauthorized-domain' => tr(
                   'Tên miền web chưa được Firebase Authorization cho phép.',
-                'operation-not-allowed' =>
+                ),
+                'operation-not-allowed' => tr(
                   'Google Sign-In chưa được bật trong Firebase Authentication.',
-                'popup-blocked' =>
+                ),
+                'popup-blocked' => tr(
                   'Trình duyệt đã chặn cửa sổ Google. Hãy mở bằng Chrome/Safari.',
-                'missing-initial-state' =>
+                ),
+                'missing-initial-state' => tr(
                   'Trình duyệt Zalo/WebView không giữ phiên Google. Hãy mở app bằng Chrome hoặc Safari ngoài Zalo.',
-                'popup-closed-by-user' =>
+                ),
+                'popup-closed-by-user' => tr(
                   'Bạn đã đóng cửa sổ đăng nhập Google.',
-                _ => 'Không thể đăng nhập bằng Google (${error.code}).',
+                ),
+                _ => trf("Không thể đăng nhập bằng Google ({0}).", [
+                  error.code,
+                ]),
               }
-            : 'Tài khoản hoặc mật khẩu không đúng';
+            : tr('Tài khoản hoặc mật khẩu không đúng');
         displayMessageToUser(context, message, isSuccess: false);
       }
     } catch (e) {
       if (context.mounted) {
-        displayMessageToUser(context, 'Có lỗi xảy ra: $e', isSuccess: false);
+        displayMessageToUser(
+          context,
+          trf("Có lỗi xảy ra: {0}", [e]),
+          isSuccess: false,
+        );
       }
     }
   }
@@ -340,8 +352,8 @@ class _LoginScreenState extends State<LoginScreen>
                         Center(
                           child: TextButton(
                             onPressed: _isLoading ? null : widget.onSignOut,
-                            child: const Text(
-                              'Đăng xuất phiên đã lưu',
+                            child: Text(
+                              tr('Đăng xuất phiên đã lưu'),
                               style: TextStyle(color: _textSecondary),
                             ),
                           ),
@@ -389,7 +401,7 @@ class _LoginScreenState extends State<LoginScreen>
         ),
         SizedBox(height: 32.h),
         Text(
-          'Chào mừng\ntrở lại',
+          tr('Chào mừng\ntrở lại'),
           style: TextStyle(
             fontSize: 36.sp,
             fontWeight: FontWeight.w700,
@@ -401,8 +413,10 @@ class _LoginScreenState extends State<LoginScreen>
         SizedBox(height: 10.h),
         Text(
           widget.onBiometric == null
-              ? 'Đăng nhập để quản lý tài chính của bạn'
-              : 'Dùng nút khuôn mặt để mở phiên đã lưu hoặc đăng nhập bằng tài khoản khác.',
+              ? tr('Đăng nhập để quản lý tài chính của bạn')
+              : tr(
+                  'Dùng nút khuôn mặt để mở phiên đã lưu hoặc đăng nhập bằng tài khoản khác.',
+                ),
           style: TextStyle(fontSize: 15.sp, color: _textSecondary, height: 1.5),
         ),
       ],
@@ -430,7 +444,7 @@ class _LoginScreenState extends State<LoginScreen>
           SizedBox(height: 16.h),
           _buildTextField(
             controller: _passwordController,
-            label: 'Mật khẩu',
+            label: tr('Mật khẩu'),
             hint: '••••••••',
             icon: Icons.lock_outline_rounded,
             obscure: _obscurePassword,
@@ -452,7 +466,7 @@ class _LoginScreenState extends State<LoginScreen>
             child: GestureDetector(
               onTap: _isLoading ? null : _openForgotPassword,
               child: Text(
-                'Quên mật khẩu?',
+                tr('Quên mật khẩu?'),
                 style: TextStyle(
                   fontSize: 13.sp,
                   color: _gold,
@@ -470,7 +484,7 @@ class _LoginScreenState extends State<LoginScreen>
                 dimension: 54.h.clamp(48.0, 64.0).toDouble(),
                 child: IconButton(
                   key: const ValueKey('biometric-login'),
-                  tooltip: 'Đăng nhập bằng sinh trắc học',
+                  tooltip: tr('Đăng nhập bằng sinh trắc học'),
                   onPressed: _isLoading ? null : _biometric,
                   style: IconButton.styleFrom(
                     foregroundColor: _gold,
@@ -500,8 +514,10 @@ class _LoginScreenState extends State<LoginScreen>
             Text(
               _notice ??
                   (widget.justEnabled
-                      ? 'Đã bật xác thực sinh trắc học. Nhấn biểu tượng khuôn mặt để thử ngay.'
-                      : 'Face ID · Vân tay · Mã thiết bị'),
+                      ? tr(
+                          'Đã bật xác thực sinh trắc học. Nhấn biểu tượng khuôn mặt để thử ngay.',
+                        )
+                      : tr('Face ID · Vân tay · Mã thiết bị')),
               style: TextStyle(
                 fontSize: 13,
                 height: 1.4,
@@ -517,7 +533,7 @@ class _LoginScreenState extends State<LoginScreen>
           SizedBox(height: 20.h),
           _buildSocialButton(
             icon: Icons.g_mobiledata_rounded,
-            label: 'Tiếp tục với Google',
+            label: tr('Tiếp tục với Google'),
           ),
         ],
       ),
@@ -612,7 +628,7 @@ class _LoginScreenState extends State<LoginScreen>
                 ),
               )
             : Text(
-                'Đăng nhập',
+                tr('Đăng nhập'),
                 style: TextStyle(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.w700,
@@ -633,7 +649,7 @@ class _LoginScreenState extends State<LoginScreen>
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 12.w),
           child: Text(
-            'hoặc',
+            tr('hoặc'),
             style: TextStyle(fontSize: 13.sp, color: _textSecondary),
           ),
         ),
@@ -682,7 +698,7 @@ class _LoginScreenState extends State<LoginScreen>
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          'Chưa có tài khoản? ',
+          tr('Chưa có tài khoản? '),
           style: TextStyle(color: _textSecondary, fontSize: 14.sp),
         ),
         GestureDetector(
@@ -696,7 +712,7 @@ class _LoginScreenState extends State<LoginScreen>
             ),
           ),
           child: Text(
-            'Đăng ký ngay',
+            tr('Đăng ký ngay'),
             style: TextStyle(
               color: _gold,
               fontSize: 14.sp,
